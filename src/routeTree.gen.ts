@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ModalitiesIndexRouteImport } from './routes/modalities/index'
+import { Route as ModalitiesSlugRouteImport } from './routes/modalities/$slug'
+import { Route as UUsernameRouteImport } from './routes/u/$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModalitiesIndexRoute = ModalitiesIndexRouteImport.update({
+  id: '/modalities/',
+  path: '/modalities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModalitiesSlugRoute = ModalitiesSlugRouteImport.update({
+  id: '/modalities/$slug',
+  path: '/modalities/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UUsernameRoute = UUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRoute
+  '/notifications': typeof NotificationsRoute
+  '/settings': typeof SettingsRoute
+  '/modalities/$slug': typeof ModalitiesSlugRoute
+  '/u/$username': typeof UUsernameRoute
+  '/modalities/': typeof ModalitiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRoute
+  '/notifications': typeof NotificationsRoute
+  '/settings': typeof SettingsRoute
+  '/modalities/$slug': typeof ModalitiesSlugRoute
+  '/u/$username': typeof UUsernameRoute
+  '/modalities': typeof ModalitiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/explore': typeof ExploreRoute
+  '/notifications': typeof NotificationsRoute
+  '/settings': typeof SettingsRoute
+  '/modalities/$slug': typeof ModalitiesSlugRoute
+  '/u/$username': typeof UUsernameRoute
+  '/modalities/': typeof ModalitiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/explore'
+    | '/notifications'
+    | '/settings'
+    | '/modalities/$slug'
+    | '/u/$username'
+    | '/modalities/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/explore'
+    | '/notifications'
+    | '/settings'
+    | '/modalities/$slug'
+    | '/u/$username'
+    | '/modalities'
+  id:
+    | '__root__'
+    | '/'
+    | '/explore'
+    | '/notifications'
+    | '/settings'
+    | '/modalities/$slug'
+    | '/u/$username'
+    | '/modalities/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ExploreRoute: typeof ExploreRoute
+  NotificationsRoute: typeof NotificationsRoute
+  SettingsRoute: typeof SettingsRoute
+  ModalitiesSlugRoute: typeof ModalitiesSlugRoute
+  UUsernameRoute: typeof UUsernameRoute
+  ModalitiesIndexRoute: typeof ModalitiesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modalities/': {
+      id: '/modalities/'
+      path: '/modalities'
+      fullPath: '/modalities/'
+      preLoaderRoute: typeof ModalitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/modalities/$slug': {
+      id: '/modalities/$slug'
+      path: '/modalities/$slug'
+      fullPath: '/modalities/$slug'
+      preLoaderRoute: typeof ModalitiesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$username': {
+      id: '/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof UUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ExploreRoute: ExploreRoute,
+  NotificationsRoute: NotificationsRoute,
+  SettingsRoute: SettingsRoute,
+  ModalitiesSlugRoute: ModalitiesSlugRoute,
+  UUsernameRoute: UUsernameRoute,
+  ModalitiesIndexRoute: ModalitiesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

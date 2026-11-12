@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## VYRA Social architecture
+- Liquid Glass primitives live in src/components/glass (glass/glass-strong utilities in styles.css); reuse them instead of ad-hoc blur styles.
+- Theme class (light/dark/amoled) is applied by a pre-paint script in __root to avoid flashes; language is stored in a `vyra-lang` cookie and awaited in root beforeLoad so SSR and hydration render the same language.
+- Phase 1 demo data lives only in src/data/demo.ts and src/lib/demo-store.tsx; replace with backend queries in later phases, don't spread mock data elsewhere.
+- Series badges are text-only until official logo files are provided; never invent official logos.
