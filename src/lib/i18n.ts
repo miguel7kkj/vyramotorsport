@@ -13,7 +13,7 @@ const pt = {
   explore: { search: "Buscar pilotos, equipes, hashtags…", trending: "Em alta", people: "Pessoas", posts: "Publicações", tags: "Hashtags", all: "Tudo", noResults: "Nenhum resultado" },
   notif: { title: "Notificações", markAll: "Marcar todas como lidas", liked: "curtiu sua publicação", commented: "comentou", mentioned: "mencionou você", followed: "começou a seguir você", reposted: "republicou", messaged: "enviou uma mensagem", unread: "Não lidas" },
   profile: { followers: "seguidores", following: "seguindo", posts: "Publicações", media: "Mídia", edit: "Editar perfil", follow: "Seguir", favorite: "Modalidade favorita" },
-  mod: { title: "Modalidades", subtitle: "Comunidades por categoria", members: "membros", join: "Participar", communities: "Comunidades" },
+  mod: { title: "Modalidades", subtitle: "Comunidades por categoria", members: "membros", join: "Participar", communities: "Comunidades", view: "Visualizar", grid: "Grade", list: "Lista", byMembers: "Mais membros", byName: "Nome (A–Z)" },
   settings: { title: "Configurações", account: "Conta e perfil", security: "Segurança", privacy: "Privacidade", notifications: "Notificações", appearance: "Aparência", language: "Idioma", blocked: "Usuários bloqueados", delete: "Excluir conta", about: "Sobre a VYRA", theme: { light: "Claro", dark: "Escuro", amoled: "AMOLED" }, soon: "Disponível nas próximas fases", aboutText: "VYRA Social é a rede premium do automobilismo. Versão de pré-visualização 0.1." },
   common: { close: "Fechar", back: "Voltar", now: "agora" },
 };
@@ -27,7 +27,7 @@ const en: Dict = {
   explore: { search: "Search drivers, teams, hashtags…", trending: "Trending", people: "People", posts: "Posts", tags: "Hashtags", all: "All", noResults: "No results" },
   notif: { title: "Notifications", markAll: "Mark all as read", liked: "liked your post", commented: "commented", mentioned: "mentioned you", followed: "started following you", reposted: "reposted", messaged: "sent you a message", unread: "Unread" },
   profile: { followers: "followers", following: "following", posts: "Posts", media: "Media", edit: "Edit profile", follow: "Follow", favorite: "Favorite series" },
-  mod: { title: "Series", subtitle: "Communities by category", members: "members", join: "Join", communities: "Communities" },
+  mod: { title: "Series", subtitle: "Communities by category", members: "members", join: "Join", communities: "Communities", view: "View", grid: "Grid", list: "List", byMembers: "Most members", byName: "Name (A–Z)" },
   settings: { title: "Settings", account: "Account & profile", security: "Security", privacy: "Privacy", notifications: "Notifications", appearance: "Appearance", language: "Language", blocked: "Blocked users", delete: "Delete account", about: "About VYRA", theme: { light: "Light", dark: "Dark", amoled: "AMOLED" }, soon: "Available in upcoming phases", aboutText: "VYRA Social is the premium motorsport network. Preview version 0.1." },
   common: { close: "Close", back: "Back", now: "now" },
 };
@@ -40,7 +40,7 @@ const es: Dict = {
   explore: { search: "Buscar pilotos, equipos, hashtags…", trending: "Tendencias", people: "Personas", posts: "Publicaciones", tags: "Hashtags", all: "Todo", noResults: "Sin resultados" },
   notif: { title: "Notificaciones", markAll: "Marcar todo como leído", liked: "le gustó tu publicación", commented: "comentó", mentioned: "te mencionó", followed: "empezó a seguirte", reposted: "republicó", messaged: "te envió un mensaje", unread: "No leídas" },
   profile: { followers: "seguidores", following: "siguiendo", posts: "Publicaciones", media: "Multimedia", edit: "Editar perfil", follow: "Seguir", favorite: "Categoría favorita" },
-  mod: { title: "Categorías", subtitle: "Comunidades por categoría", members: "miembros", join: "Unirse", communities: "Comunidades" },
+  mod: { title: "Categorías", subtitle: "Comunidades por categoría", members: "miembros", join: "Unirse", communities: "Comunidades", view: "Ver", grid: "Cuadrícula", list: "Lista", byMembers: "Más miembros", byName: "Nombre (A–Z)" },
   settings: { title: "Ajustes", account: "Cuenta y perfil", security: "Seguridad", privacy: "Privacidad", notifications: "Notificaciones", appearance: "Apariencia", language: "Idioma", blocked: "Usuarios bloqueados", delete: "Eliminar cuenta", about: "Sobre VYRA", theme: { light: "Claro", dark: "Oscuro", amoled: "AMOLED" }, soon: "Disponible en próximas fases", aboutText: "VYRA Social es la red premium del automovilismo. Versión preliminar 0.1." },
   common: { close: "Cerrar", back: "Volver", now: "ahora" },
 };

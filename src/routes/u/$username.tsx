@@ -30,15 +30,18 @@ function Profile() {
   return (
     <>
       <div className="relative">
-        <img src={coverImage} alt="" width={1600} height={608} className="h-44 w-full object-cover md:mt-4 md:h-56 md:rounded-3xl" />
+        <div className="relative h-48 overflow-hidden md:mx-4 md:mt-4 md:h-56 md:rounded-3xl">
+          <img src={coverImage} alt="" width={1600} height={608} className="size-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-transparent to-background" />
+        </div>
         <div className="absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] flex justify-between md:top-7">
           <Link to="/" aria-label={t("common.back")}><GlassButton size="icon" tabIndex={-1}><ArrowLeft className="size-5" /></GlassButton></Link>
           {mine && <Link to="/settings" aria-label={t("nav.settings")}><GlassButton size="icon" tabIndex={-1}><Settings className="size-5" /></GlassButton></Link>}
         </div>
       </div>
       <div className="px-4">
-        <div className="-mt-10 flex items-end justify-between">
-          <div className="rounded-full ring-4 ring-background"><Avatar user={user} size={88} /></div>
+        <div className="relative -mt-12 flex items-end justify-between">
+          <div className="rounded-full bg-background p-1 shadow-lg"><Avatar user={user} size={88} /></div>
           <GlassButton variant={mine ? "outline" : "primary"} size="sm" onClick={() => glassToast(t("settings.soon"))}>{mine ? t("profile.edit") : t("profile.follow")}</GlassButton>
         </div>
         <h1 className="mt-3 flex items-center gap-1.5 text-2xl font-bold tracking-tight">{user.name}{user.verified && <BadgeCheck className="size-5 text-primary" />}</h1>
