@@ -7,7 +7,7 @@ import { GlassButton } from "@/components/glass/GlassButton";
 import { glassToast } from "@/components/glass/GlassToast";
 import { modalityBySlug, posts, compact } from "@/data/demo";
 
-export const Route = createFileRoute("/modalities/$slug")({
+export const Route = createFileRoute("/_authenticated/modalities/$slug")({
   loader: ({ params }) => { const m = modalityBySlug(params.slug); if (!m) throw notFound(); return { m }; },
   head: ({ loaderData }) => {
     const n = loaderData?.m.name ?? "Modalidade";

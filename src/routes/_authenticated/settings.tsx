@@ -11,7 +11,7 @@ import { useTheme, type Theme } from "@/lib/theme";
 import { setLang, LANGS, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [
     { title: "Configurações · VYRA Social" },
     { name: "description", content: "Aparência, idioma, privacidade e conta na VYRA Social." },

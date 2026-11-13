@@ -9,7 +9,7 @@ import { notifications, userById, ago } from "@/data/demo";
 import { useDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/notifications")({
+export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({ meta: [
     { title: "Notificações · VYRA Social" },
     { name: "description", content: "Curtidas, comentários, menções e novos seguidores." },

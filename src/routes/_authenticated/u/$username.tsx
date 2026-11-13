@@ -11,7 +11,7 @@ import { glassToast } from "@/components/glass/GlassToast";
 import { userByName, posts, compact, coverImage, me } from "@/data/demo";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/u/$username")({
+export const Route = createFileRoute("/_authenticated/u/$username")({
   loader: ({ params }) => { const u = userByName(params.username); if (!u) throw notFound(); return { user: u }; },
   head: ({ loaderData }) => {
     const n = loaderData ? `${loaderData.user.name} (@${loaderData.user.username})` : "Perfil";

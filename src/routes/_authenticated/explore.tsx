@@ -9,7 +9,7 @@ import { Avatar } from "@/components/vyra/Avatar";
 import { posts, users, trending, modalities, compact } from "@/data/demo";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/explore")({
+export const Route = createFileRoute("/_authenticated/explore")({
   validateSearch: (s: Record<string, unknown>): { q?: string | undefined } => ({ q: typeof s["q"] === "string" ? s["q"].slice(0, 80) : undefined }),
   head: () => ({ meta: [
     { title: "Explorar · VYRA Social" },

@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { LegalPage } from "@/components/vyra/LegalPage";
+export const Route = createFileRoute("/privacy")({ head: () => ({ meta: [{ title: "Privacidade · VYRA Social" }, { name: "description", content: "Como a VYRA Social protege e utiliza seus dados." }, { property: "og:title", content: "Privacidade · VYRA Social" }, { property: "og:description", content: "Política de privacidade da VYRA Social." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: () => <LegalPage kind="privacy" /> });

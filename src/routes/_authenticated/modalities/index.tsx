@@ -7,7 +7,7 @@ import { GlassButton } from "@/components/glass/GlassButton";
 import { PageHeader } from "@/components/vyra/AppShell";
 import { modalities, compact } from "@/data/demo";
 
-export const Route = createFileRoute("/modalities/")({
+export const Route = createFileRoute("/_authenticated/modalities/")({
   head: () => ({ meta: [
     { title: "Modalidades · VYRA Social" },
     { name: "description", content: "Fórmula 1, NASCAR, IndyCar, F2, F3, Endurance, Kart e mais." },
