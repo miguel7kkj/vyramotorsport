@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]);
     if (row) setProfile({ id: row.id, username: row.username, name: row.display_name, bio: row.bio, avatarUrl: row.avatar_url, coverUrl: row.cover_url, modality: row.favorite_modality, followers: row.followers_count, following: row.following_count, isPrivate: row.is_private, hue: 27 });
     if (settings) {
-      setTheme(settings.theme);
+      setTheme(settings.theme as Theme);
       setGlassEnabled(settings.glass_enabled);
       setGlassStrength(settings.glass_strength);
       if (i18n.language !== settings.language) {

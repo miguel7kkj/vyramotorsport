@@ -17,7 +17,7 @@ export const themeBootScript = `(function(){try{var t=localStorage.getItem('vyra
 
 function applyGlass(enabled: boolean, strength: number) {
   const root = document.documentElement;
-  root.dataset.glass = enabled ? "on" : "off";
+  root.dataset["glass"] = enabled ? "on" : "off";
   root.style.setProperty("--glass-strength", String(strength / 100));
   root.style.setProperty("--glass-blur", `${8 + strength * 0.32}px`);
   root.style.setProperty("--glass-saturation", String(1 + strength * 0.012));
