@@ -1,0 +1,225 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Profile, SocialPost } from "@/lib/types";
+
+/** Real social data layer (Phase 3): feed, posts, media, likes, saves, reposts, comments, follows. */
+export const PAGE_SIZE = 10;
+export const MEDIA_BUCKET = "post-media";
+const POST_SELECT = "id, body, modality_slug, created_at, likes_count, comments_count, reposts_count, views_count, author:profiles!posts_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private), post_media(id, path, kind, position)";
+
+type ProfileRow = { id: string; username: string; display_name: string; bio: string; avatar_url: string | null; cover_url: string | null; favorite_modality: string | null; followers_count: number; following_count: number; is_private: boolean };
+export const hueFor = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+export const toProfile = (r: ProfileRow): Profile => ({ id: r.id, username: r.username, name: r.display_name, bio: r.bio, avatarUrl: r.avatar_url, coverUrl: r.cover_url, modality: r.favorite_modality, followers: r.followers_count, following: r.following_count, isPrivate: r.is_private, hue: hueFor(r.id) });
+
+async function currentUserId() { const { data } = await supabase.auth.getSession(); return data.session?.user.id ?? null; }
+
+async function hydrate(rows: any[]): Promise<SocialPost[]> {
+  if (!rows.length) return [];
+  const uid = await currentUserId();
+  const ids = rows.map((r) => r.id as string);
+  const paths = rows.flatMap((r) => (r.post_media ?? []).map((m: any) => m.path as string));
+  const [likes, saves, reposts, signed] = await Promise.all([
+    uid ? supabase.from("likes").select("post_id").eq("user_id", uid).in("post_id", ids) : Promise.resolve({ data: [] }),
+    uid ? supabase.from("bookmarks").select("post_id").eq("user_id", uid).in("post_id", ids) : Promise.resolve({ data: [] }),
+    uid ? supabase.from("reposts").select("post_id").eq("user_id", uid).in("post_id", ids) : Promise.resolve({ data: [] }),
+    paths.length ? supabase.storage.from(MEDIA_BUCKET).createSignedUrls(paths, 3600) : Promise.resolve({ data: [] }),
+  ]);
+  const set = (d: { post_id: string }[] | null) => new Set((d ?? []).map((x) => x.post_id));
+  const L = set(likes.data as any), S = set(saves.data as any), R = set(reposts.data as any);
+  const urls = new Map(((signed.data ?? []) as { path: string | null; signedUrl: string }[]).map((s) => [s.path, s.signedUrl]));
+  return rows.map((r) => ({
+    id: r.id, author: toProfile(r.author), text: r.body, modality: r.modality_slug, createdAt: r.created_at,
+    likes: r.likes_count, comments: r.comments_count, reposts: r.reposts_count, views: r.views_count,
+    media: [...(r.post_media ?? [])].sort((a: any, b: any) => a.position - b.position).map((m: any) => ({ id: m.id, kind: m.kind, position: m.position, url: urls.get(m.path) ?? "" })),
+    liked: L.has(r.id), saved: S.has(r.id), reposted: R.has(r.id),
+  }));
+}
+
+export type FeedKind = { type: "forYou" } | { type: "following" } | { type: "author"; authorId: string; mediaOnly?: boolean } | { type: "modality"; slug: string } | { type: "saved" };
+
+async function fetchPage(kind: FeedKind, cursor: string | null) {
+  const uid = await currentUserId();
+  let q = supabase.from("posts").select(POST_SELECT).order("created_at", { ascending: false }).limit(PAGE_SIZE);
+  if (cursor) q = q.lt("created_at", cursor);
+  if (kind.type === "following") {
+    if (!uid) return [];
+    const { data } = await supabase.from("follows").select("following_id").eq("follower_id", uid);
+    q = q.in("author_id", [uid, ...(data ?? []).map((f) => f.following_id)]);
+  }
+  if (kind.type === "author") q = q.eq("author_id", kind.authorId);
+  if (kind.type === "modality") q = q.eq("modality_slug", kind.slug);
+  if (kind.type === "saved") {
+    if (!uid) return [];
+    const { data } = await supabase.from("bookmarks").select("post_id").eq("user_id", uid);
+    q = q.in("id", (data ?? []).map((b) => b.post_id));
+  }
+  const { data, error } = await q;
+  if (error) throw error;
+  let posts = await hydrate(data ?? []);
+  if (kind.type === "author" && kind.mediaOnly) posts = posts.filter((p) => p.media.length);
+  return posts;
+}
+
+export const feedKey = (kind: FeedKind) => ["feed", kind] as const;
+export function useFeed(kind: FeedKind) {
+  return useInfiniteQuery({
+    queryKey: feedKey(kind),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam }) => fetchPage(kind, pageParam),
+    getNextPageParam: (last) => (last.length === PAGE_SIZE ? last[last.length - 1]!.createdAt : null),
+  });
+}
+
+/** Optimistically patch a post in every cached feed. */
+function patchPost(qc: ReturnType<typeof useQueryClient>, id: string, fn: (p: SocialPost) => SocialPost) {
+  qc.setQueriesData<InfiniteData<SocialPost[]>>({ queryKey: ["feed"] }, (d) => d && { ...d, pages: d.pages.map((pg) => pg.map((p) => (p.id === id ? fn(p) : p))) });
+}
+
+type Toggle = "like" | "save" | "repost";
+const TABLE = { like: "likes", save: "bookmarks", repost: "reposts" } as const;
+const FIELD = { like: ["liked", "likes"], save: ["saved", null], repost: ["reposted", "reposts"] } as const;
+export function useToggle(kind: Toggle) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ post, on }: { post: SocialPost; on: boolean }) => {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("auth");
+      const t = supabase.from(TABLE[kind]);
+      const { error } = on ? await t.insert({ user_id: uid, post_id: post.id }) : await t.delete().eq("user_id", uid).eq("post_id", post.id);
+      if (error && error.code !== "23505") throw error;
+    },
+    onMutate: ({ post, on }) => {
+      const [flag, count] = FIELD[kind];
+      patchPost(qc, post.id, (p) => ({ ...p, [flag]: on, ...(count ? { [count]: Math.max(0, p[count] + (on ? 1 : -1)) } : {}) }));
+    },
+    onError: (_e, { post }) => patchPost(qc, post.id, () => post),
+    onSettled: () => { if (kind === "save") void qc.invalidateQueries({ queryKey: feedKey({ type: "saved" }) }); },
+  });
+}
+
+const seen = new Set<string>();
+export async function trackView(postId: string) {
+  if (seen.has(postId)) return;
+  seen.add(postId);
+  const uid = await currentUserId();
+  if (uid) await supabase.from("post_views").upsert({ post_id: postId, user_id: uid }, { onConflict: "post_id,user_id", ignoreDuplicates: true });
+}
+
+export const MAX_FILES = 4;
+export const MAX_BYTES = 50 * 1024 * 1024;
+export const isValidMedia = (f: { type: string; size: number }) => /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(f.type) && f.size > 0 && f.size <= MAX_BYTES;
+
+export function useCreatePost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ body, modality, files, onProgress }: { body: string; modality: string | null; files: File[]; onProgress?: (done: number, total: number) => void }) => {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("auth");
+      const { data: post, error } = await supabase.from("posts").insert({ author_id: uid, body: body.trim(), modality_slug: modality }).select("id").single();
+      if (error) throw error;
+      const total = files.length;
+      onProgress?.(0, total);
+      for (const [i, f] of files.entries()) {
+        const ext = (f.name.split(".").pop() ?? "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+        const path = `${uid}/${post.id}/${i}-${crypto.randomUUID()}.${ext}`;
+        const up = await supabase.storage.from(MEDIA_BUCKET).upload(path, f, { contentType: f.type, upsert: false });
+        if (up.error) { await supabase.from("posts").delete().eq("id", post.id); throw up.error; }
+        const m = await supabase.from("post_media").insert({ post_id: post.id, path, kind: f.type.startsWith("video") ? "video" : "image", position: i });
+        if (m.error) throw m.error;
+        onProgress?.(i + 1, total);
+      }
+      return post.id;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["feed"] }),
+  });
+}
+
+export function useDeletePost() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => { const { error } = await supabase.from("posts").delete().eq("id", id); if (error) throw error; },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["feed"] }),
+  });
+}
+
+export type CommentItem = { id: string; body: string; createdAt: string; parentId: string | null; author: Profile };
+export function useComments(postId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["comments", postId], enabled,
+    queryFn: async (): Promise<CommentItem[]> => {
+      const { data, error } = await supabase.from("comments").select("id, body, created_at, parent_id, author:profiles!comments_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private)").eq("post_id", postId).order("created_at").limit(200);
+      if (error) throw error;
+      return (data ?? []).map((c: any) => ({ id: c.id, body: c.body, createdAt: c.created_at, parentId: c.parent_id, author: toProfile(c.author) }));
+    },
+  });
+}
+export function useAddComment(post: SocialPost) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ body, parentId }: { body: string; parentId: string | null }) => {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("auth");
+      const { error } = await supabase.from("comments").insert({ post_id: post.id, author_id: uid, body: body.trim(), parent_id: parentId });
+      if (error) throw error;
+    },
+    onSuccess: () => { patchPost(qc, post.id, (p) => ({ ...p, comments: p.comments + 1 })); void qc.invalidateQueries({ queryKey: ["comments", post.id] }); },
+  });
+}
+
+export function useProfileByUsername(username: string) {
+  return useQuery({
+    queryKey: ["profile", username.toLowerCase()],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private").ilike("username", username).maybeSingle();
+      if (error) throw error;
+      return data ? toProfile(data) : null;
+    },
+  });
+}
+export function useIsFollowing(targetId: string | undefined) {
+  return useQuery({
+    queryKey: ["following", targetId], enabled: !!targetId,
+    queryFn: async () => {
+      const uid = await currentUserId();
+      if (!uid || !targetId) return false;
+      const { data } = await supabase.from("follows").select("following_id").eq("follower_id", uid).eq("following_id", targetId).maybeSingle();
+      return !!data;
+    },
+  });
+}
+export function useFollow() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ targetId, on }: { targetId: string; on: boolean }) => {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("auth");
+      const t = supabase.from("follows");
+      const { error } = on ? await t.insert({ follower_id: uid, following_id: targetId }) : await t.delete().eq("follower_id", uid).eq("following_id", targetId);
+      if (error && error.code !== "23505") throw error;
+    },
+    onMutate: ({ targetId, on }) => qc.setQueryData(["following", targetId], on),
+    onSettled: (_d, _e, { targetId }) => { void qc.invalidateQueries({ queryKey: ["following", targetId] }); void qc.invalidateQueries({ queryKey: ["profile"] }); void qc.invalidateQueries({ queryKey: feedKey({ type: "following" }) }); },
+  });
+}
+
+export const compact = (n: number) => Intl.NumberFormat(undefined, { notation: "compact" }).format(n);
+export function timeAgo(iso: string, lang: string) {
+  const s = Math.max(1, (Date.now() - new Date(iso).getTime()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
+  if (s < 60) return rtf.format(-Math.round(s), "second");
+  if (s < 3600) return rtf.format(-Math.round(s / 60), "minute");
+  if (s < 86400) return rtf.format(-Math.round(s / 3600), "hour");
+  return rtf.format(-Math.round(s / 86400), "day");
+}
+
+export type ModalityItem = { slug: string; name: string; short: string; topic: string; members: number; hue: number; logoPath: string | null };
+export function useModalities() {
+  return useQuery({
+    queryKey: ["modalities"], staleTime: 10 * 60_000,
+    queryFn: async (): Promise<ModalityItem[]> => {
+      const { data, error } = await supabase.from("modalities").select("slug, name, short, topic, members_count, hue, logo_path").order("sort_order");
+      if (error) throw error;
+      return (data ?? []).map((m) => ({ slug: m.slug, name: m.name, short: m.short, topic: m.topic, members: m.members_count, hue: m.hue, logoPath: m.logo_path }));
+    },
+  });
+}
