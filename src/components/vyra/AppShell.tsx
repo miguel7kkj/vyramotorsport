@@ -1,15 +1,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useReducedMotion } from "motion/react";
-import { useTranslation } from "react-i18next";
 import { GlassTabBar } from "@/components/glass/GlassTabBar";
 import { GlassNavigation } from "@/components/glass/GlassNavigation";
 import { CreatePostSheet } from "./CreatePostSheet";
-import { TAB_ROUTES } from "./nav-items";
-import { useDemo } from "@/lib/demo-store";
+import { tabRoutes } from "./nav-items";
+import { useUi } from "@/lib/ui-store";
+import { useAuth } from "@/lib/auth";
+import { useNotifications } from "@/lib/social";
 
 /** Horizontal swipe between main tabs; ignores swipes starting on [data-no-swipe], inputs, media, or mostly-vertical gestures. */
-function useTabSwipe() {
+function useTabSwipe(username?: string | null) {
   const router = useRouter();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const start = useRef<{ x: number; y: number; t: number } | null>(null);
@@ -23,21 +24,22 @@ function useTabSwipe() {
       const s = start.current; start.current = null; if (!s) return;
       const p = e.changedTouches[0]; if (!p) return; const dx = p.clientX - s.x; const dy = p.clientY - s.y;
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - s.t > 600) return;
-      const idx = TAB_ROUTES.indexOf(path as (typeof TAB_ROUTES)[number]); if (idx < 0) return;
-      const next = TAB_ROUTES[idx + (dx < 0 ? 1 : -1)]; if (next) router.history.push(next);
+      const routes = tabRoutes(username); const idx = routes.indexOf(path); if (idx < 0) return;
+      const next = routes[idx + (dx < 0 ? 1 : -1)]; if (next) router.history.push(next);
     };
     window.addEventListener("touchstart", onStart, { passive: true });
     window.addEventListener("touchend", onEnd, { passive: true });
     return () => { window.removeEventListener("touchstart", onStart); window.removeEventListener("touchend", onEnd); };
-  }, [path, router]);
+  }, [path, router, username]);
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
-  const { unread, setCreateOpen } = useDemo();
+  const { setCreateOpen } = useUi();
+  const { profile } = useAuth();
+  const unread = (useNotifications().data ?? []).filter((n) => !n.read).length;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const reduce = useReducedMotion();
-  useTabSwipe();
+  useTabSwipe(profile?.username);
   return (
     <div className="ambient min-h-dvh">
       <div className="mx-auto flex max-w-6xl">
@@ -48,7 +50,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div key={path} className={reduce ? undefined : "animate-in fade-in slide-in-from-bottom-2 duration-300"}>
               {children}
             </div>
-            <p className="mt-8 text-center text-xs text-muted-foreground">{t("demo")}</p>
           </div>
         </main>
       </div>

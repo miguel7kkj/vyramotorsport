@@ -223,3 +223,77 @@ export function useModalities() {
     },
   });
 }
+
+const PROFILE_COLS = "id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private";
+
+/** Real search across profiles, hashtags and post text. */
+export function useSearch(term: string) {
+  const q = term.trim().replace(/^[#@]/, "").replace(/[%_,()]/g, "").slice(0, 60);
+  return useQuery({
+    queryKey: ["search", q], enabled: q.length > 0, staleTime: 30_000,
+    queryFn: async () => {
+      const [people, tags, posts] = await Promise.all([
+        supabase.from("profiles").select(PROFILE_COLS).or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(10),
+        supabase.from("hashtags").select("tag, posts_count").ilike("tag", `%${q}%`).order("posts_count", { ascending: false }).limit(12),
+        supabase.from("posts").select(POST_SELECT).ilike("body", `%${q}%`).order("created_at", { ascending: false }).limit(PAGE_SIZE),
+      ]);
+      if (posts.error) throw posts.error;
+      return { people: (people.data ?? []).map(toProfile), tags: tags.data ?? [], posts: await hydrate(posts.data ?? []) };
+    },
+  });
+}
+
+export function useTrending() {
+  return useQuery({
+    queryKey: ["trending"], staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("hashtags").select("tag, posts_count").gt("posts_count", 0).order("posts_count", { ascending: false }).limit(8);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export type NotificationItem = { id: string; type: string; createdAt: string; read: boolean; postId: string | null; actor: Profile | null };
+export function useNotifications() {
+  return useQuery({
+    queryKey: ["notifications"],
+    queryFn: async (): Promise<NotificationItem[]> => {
+      const uid = await currentUserId();
+      if (!uid) return [];
+      const { data, error } = await supabase.from("notifications").select("id, type, created_at, read_at, post_id, actor_id").eq("user_id", uid).order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      const ids = [...new Set((data ?? []).map((n) => n.actor_id).filter(Boolean))] as string[];
+      const { data: actors } = ids.length ? await supabase.from("profiles").select(PROFILE_COLS).in("id", ids) : { data: [] };
+      const map = new Map((actors ?? []).map((a) => [a.id, toProfile(a)]));
+      return (data ?? []).map((n) => ({ id: n.id, type: n.type, createdAt: n.created_at, read: !!n.read_at, postId: n.post_id, actor: n.actor_id ? map.get(n.actor_id) ?? null : null }));
+    },
+  });
+}
+export function useMarkRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id?: string) => {
+      const uid = await currentUserId();
+      if (!uid) return;
+      let q = supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", uid).is("read_at", null);
+      if (id) q = q.eq("id", id);
+      const { error } = await q;
+      if (error) throw error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}
+
+export function useUpdateProfile() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { display_name: string; bio: string; favorite_modality: string | null }) => {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("auth");
+      const { error } = await supabase.from("profiles").update(v).eq("id", uid);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["profile"] }),
+  });
+}

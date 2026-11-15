@@ -3,10 +3,11 @@ import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { navItems, activeKey } from "@/components/vyra/nav-items";
 import { cn } from "@/lib/utils";
-import { me } from "@/data/demo";
+import { useAuth } from "@/lib/auth";
 
 export function GlassTabBar({ onCreate, unread }: { onCreate: () => void; unread: number }) {
   const { t } = useTranslation();
+  const { profile } = useAuth();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const active = activeKey(path);
   return (
@@ -27,7 +28,7 @@ export function GlassTabBar({ onCreate, unread }: { onCreate: () => void; unread
           );
           const cls = cn("relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] transition-colors", isActive ? "text-foreground" : "text-muted-foreground");
           return it.to ? (
-            <Link key={it.key} to={it.to} params={{ username: me.username }} className={cls} aria-current={isActive ? "page" : undefined}>{inner}</Link>
+            <Link key={it.key} to={it.to} params={{ username: profile?.username ?? "" }} className={cls} aria-current={isActive ? "page" : undefined}>{inner}</Link>
           ) : (
             <button key={it.key} onClick={onCreate} className={cls} aria-label={t("nav.create")}>{inner}</button>
           );
