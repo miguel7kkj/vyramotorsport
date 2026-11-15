@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { BadgeCheck, Settings, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/vyra/Avatar";
+import { FeedList } from "@/components/vyra/FeedList";
 import { PostCard } from "@/components/vyra/PostCard";
 import { ModalityBadge } from "@/components/vyra/ModalityBadge";
 import { GlassButton } from "@/components/glass/GlassButton";
@@ -26,7 +27,6 @@ function Profile() {
   const { user } = Route.useLoaderData();
   const [tab, setTab] = useState<"posts" | "media">("posts");
   const mine = user.id === me.id;
-  const list = posts.filter((p) => p.authorId === user.id && (tab === "posts" || p.image));
   return (
     <>
       <div className="relative">
@@ -56,7 +56,7 @@ function Profile() {
             </button>
           ))}
         </div>
-        <div className="space-y-3 pt-3">{list.length ? list.map((p) => <PostCard key={p.id} post={p} />) : <p className="py-10 text-center text-muted-foreground">—</p>}</div>
+        <div className="space-y-3 pt-3"><FeedList kind={{ type: "author", authorId: user.id, mediaOnly: tab === "media" }} /></div>
       </div>
     </>
   );

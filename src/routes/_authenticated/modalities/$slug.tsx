@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/vyra/AppShell";
+import { FeedList } from "@/components/vyra/FeedList";
 import { PostCard } from "@/components/vyra/PostCard";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { glassToast } from "@/components/glass/GlassToast";
@@ -19,7 +20,6 @@ export const Route = createFileRoute("/_authenticated/modalities/$slug")({
 function ModalityPage() {
   const { t } = useTranslation();
   const { m } = Route.useLoaderData();
-  const list = posts.filter((p) => p.modality === m.slug);
   return (
     <>
       <PageHeader title={<span className="flex items-center gap-2"><Link to="/modalities" aria-label={t("common.back")} className="grid size-8 place-items-center rounded-full hover:bg-accent"><ArrowLeft className="size-5" /></Link>{m.name}</span>} />
@@ -32,7 +32,7 @@ function ModalityPage() {
         <h2 className="mt-6 mb-2 font-semibold">{t("mod.communities")}</h2>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" data-no-swipe>{m.communities.map((c) => <span key={c} className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm">{c}</span>)}</div>
         <h2 className="mt-6 mb-2 font-semibold">{t("profile.posts")}</h2>
-        <div className="space-y-3">{list.length ? list.map((p) => <PostCard key={p.id} post={p} />) : <p className="py-8 text-center text-muted-foreground">—</p>}</div>
+        <div className="space-y-3"><FeedList kind={{ type: "modality", slug: m.slug }} /></div>
       </div>
     </>
   );

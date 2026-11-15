@@ -5,10 +5,9 @@ import { Bell, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/vyra/AppShell";
 import { VyraLogo } from "@/components/vyra/VyraLogo";
+import { FeedList } from "@/components/vyra/FeedList";
 import { PostCard, PostSkeleton } from "@/components/vyra/PostCard";
 import { GlassButton } from "@/components/glass/GlassButton";
-import { posts } from "@/data/demo";
-import { useDemo } from "@/lib/demo-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/paddock")({
@@ -23,12 +22,8 @@ export const Route = createFileRoute("/_authenticated/paddock")({
 
 function Paddock() {
   const { t } = useTranslation();
-  const { unread } = useDemo();
+  const unread = 0;
   const [tab, setTab] = useState<"forYou" | "following">("forYou");
-  const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const list = (tab === "forYou" ? posts : posts.filter((p) => p.following));
-  const shown = list.slice(0, page * 3);
   return (
     <>
       <PageHeader title={<VyraLogo />} right={<>
@@ -37,7 +32,7 @@ function Paddock() {
       </>}>
         <div className="mt-1 flex rounded-full bg-muted/60 p-1" role="tablist">
           {(["forYou", "following"] as const).map((k) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setPage(1); }} className={cn("relative h-9 flex-1 rounded-full text-sm font-medium transition-colors", tab === k ? "text-foreground" : "text-muted-foreground")}>
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); }} className={cn("relative h-9 flex-1 rounded-full text-sm font-medium transition-colors", tab === k ? "text-foreground" : "text-muted-foreground")}>
               {tab === k && <motion.span layoutId="feed-tab" className="absolute inset-0 rounded-full bg-card shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
               <span className="relative">{t(`feed.${k}`)}</span>
             </button>
@@ -45,11 +40,7 @@ function Paddock() {
         </div>
       </PageHeader>
       <div className="space-y-3 px-4 pt-2">
-        {shown.map((p) => <PostCard key={p.id} post={p} />)}
-        {loading && <PostSkeleton />}
-        {shown.length < list.length ? (
-          <div className="flex justify-center pt-2"><GlassButton onClick={() => { setLoading(true); setTimeout(() => { setPage((n) => n + 1); setLoading(false); }, 600); }}>{t("feed.loadMore")}</GlassButton></div>
-        ) : <p className="pt-2 text-center text-sm text-muted-foreground">{t("feed.end")}</p>}
+        <FeedList kind={{ type: tab }} />
       </div>
     </>
   );

@@ -75,7 +75,7 @@ function Explore() {
               <Link key={u.id} to="/u/$username" params={{ username: u.username }} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 hover:bg-accent"><Avatar user={u} /><div className="min-w-0"><div className="font-semibold">{u.name}</div><div className="truncate text-sm text-muted-foreground">@{u.username}</div></div></Link>
             ))}</section>}
             {show("tags") && r.tags.length > 0 && <section><h2 className="mb-2 font-semibold">{t("explore.tags")}</h2><div className="flex flex-wrap gap-2">{r.tags.map((x) => <span key={x.tag} className="rounded-full bg-muted px-3 py-1 text-sm">#{x.tag}</span>)}</div></section>}
-            {show("posts") && r.posts.length > 0 && <section className="space-y-3"><h2 className="font-semibold">{t("explore.posts")}</h2>{r.posts.map((p) => <PostCard key={p.id} post={p} />)}</section>}
+            {show("posts") && r.posts.length > 0 && <section className="space-y-3"><h2 className="font-semibold">{t("explore.posts")}</h2><FeedList kind={{ type: "forYou" }} /></section>}
             {!r.people.length && !r.posts.length && !r.tags.length && <p className="py-10 text-center text-muted-foreground">{t("explore.noResults")}</p>}
           </>
         )}
