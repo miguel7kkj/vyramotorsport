@@ -5,33 +5,48 @@ import { BadgeCheck, Settings, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/vyra/Avatar";
 import { FeedList } from "@/components/vyra/FeedList";
-import { PostCard } from "@/components/vyra/PostCard";
 import { ModalityBadge } from "@/components/vyra/ModalityBadge";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { glassToast } from "@/components/glass/GlassToast";
-import { userByName, posts, compact, coverImage, me } from "@/data/demo";
+import { coverImage } from "@/data/demo";
+import { useAuth } from "@/lib/auth";
+import { compact, useFollow, useIsFollowing, useProfileByUsername } from "@/lib/social";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
-  loader: ({ params }) => { const u = userByName(params.username); if (!u) throw notFound(); return { user: u }; },
-  head: ({ loaderData }) => {
-    const n = loaderData ? `${loaderData.user.name} (@${loaderData.user.username})` : "Perfil";
-    const d = loaderData?.user.bio ?? "Perfil na VYRA Social.";
-    return { meta: [{ title: `${n} · VYRA Social` }, { name: "description", content: d }, { property: "og:title", content: n }, { property: "og:description", content: d }, { property: "og:type", content: "profile" }] };
+  head: ({ params }) => {
+    const name = `@${params.username}`;
+    return { meta: [
+      { title: `${name} · VYRA Social` },
+      { name: "description", content: `Perfil de ${name} na VYRA Social.` },
+      { property: "og:title", content: `${name} · VYRA Social` },
+      { property: "og:description", content: `Acompanhe as publicações de ${name} na VYRA Social.` },
+      { property: "og:type", content: "profile" },
+      { name: "twitter:card", content: "summary" },
+    ] };
   },
   component: Profile,
 });
 
 function Profile() {
   const { t } = useTranslation();
-  const { user } = Route.useLoaderData();
+  const { username } = Route.useParams();
+  const { user: authUser } = useAuth();
+  const profileQuery = useProfileByUsername(username);
+  const user = profileQuery.data;
+  const mine = !!user && authUser?.id === user.id;
+  const following = useIsFollowing(mine ? undefined : user?.id);
+  const follow = useFollow();
   const [tab, setTab] = useState<"posts" | "media">("posts");
-  const mine = user.id === me.id;
+
+  if (profileQuery.isPending) return <div className="p-4"><div className="skeleton h-48 rounded-3xl" /><div className="mt-4 flex gap-3"><div className="skeleton size-20 rounded-full" /><div className="mt-5 flex-1 space-y-3"><div className="skeleton h-6 w-1/2" /><div className="skeleton h-4 w-1/3" /></div></div></div>;
+  if (!user) throw notFound();
+
   return (
     <>
       <div className="relative">
         <div className="relative h-48 overflow-hidden md:mx-4 md:mt-4 md:h-56 md:rounded-3xl">
-          <img src={coverImage} alt="" width={1600} height={608} className="size-full object-cover" />
+          <img src={user.coverUrl ?? coverImage} alt="" width={1600} height={608} className="size-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-transparent to-background" />
         </div>
         <div className="absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] flex justify-between md:top-7">
@@ -42,17 +57,20 @@ function Profile() {
       <div className="px-4">
         <div className="relative -mt-12 flex items-end justify-between">
           <div className="rounded-full bg-background p-1 shadow-lg"><Avatar user={user} size={88} /></div>
-          <GlassButton variant={mine ? "outline" : "primary"} size="sm" onClick={() => glassToast(t("settings.soon"))}>{mine ? t("profile.edit") : t("profile.follow")}</GlassButton>
+          <GlassButton variant={mine || following.data ? "outline" : "primary"} size="sm" disabled={follow.isPending} onClick={() => {
+            if (mine) { glassToast(t("settings.soon")); return; }
+            follow.mutate({ targetId: user.id, on: !following.data }, { onError: (error) => glassToast(error.message) });
+          }}>{mine ? t("profile.edit") : following.data ? t("profile.following") : t("profile.follow")}</GlassButton>
         </div>
         <h1 className="mt-3 flex items-center gap-1.5 text-2xl font-bold tracking-tight">{user.name}{user.verified && <BadgeCheck className="size-5 text-primary" />}</h1>
         <p className="text-muted-foreground">@{user.username}</p>
         <p className="mt-3 text-[15px]">{user.bio}</p>
         <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">{t("profile.favorite")}: <ModalityBadge slug={user.modality} /></div>
-        <div className="mt-3 flex gap-5 text-sm"><span><b className="text-foreground">{compact(user.followers)}</b> <span className="text-muted-foreground">{t("profile.followers")}</span></span><span><b>{compact(user.following)}</b> <span className="text-muted-foreground">{t("profile.following")}</span></span></div>
+        <div className="mt-3 flex gap-5 text-sm"><span><b className="text-foreground">{compact(user.followers)}</b> <span className="text-muted-foreground">{t("profile.followers")}</span></span><span><b className="text-foreground">{compact(user.following)}</b> <span className="text-muted-foreground">{t("profile.following")}</span></span></div>
         <div className="mt-5 flex border-b border-border" role="tablist">
-          {(["posts", "media"] as const).map((k) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("relative flex-1 py-3 text-sm font-medium", tab === k ? "text-foreground" : "text-muted-foreground")}>
-              {t(`profile.${k}`)}{tab === k && <motion.span layoutId="profile-tab" className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-primary" />}
+          {(["posts", "media"] as const).map((key) => (
+            <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={cn("relative flex-1 py-3 text-sm font-medium", tab === key ? "text-foreground" : "text-muted-foreground")}>
+              {t(`profile.${key}`)}{tab === key && <motion.span layoutId="profile-tab" className="absolute inset-x-8 -bottom-px h-0.5 rounded-full bg-primary" />}
             </button>
           ))}
         </div>

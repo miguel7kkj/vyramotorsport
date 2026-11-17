@@ -8,6 +8,14 @@ import i18n, { type Lang } from "@/lib/i18n";
 import type { Profile } from "@/lib/types";
 
 export type Preferences = { language: Lang; theme: Theme; glassEnabled: boolean; glassStrength: number };
+export function preferencesPayload(preferences: Partial<Preferences>) {
+  const payload: { language?: Lang; theme?: Theme; glass_enabled?: boolean; glass_strength?: number; updated_at: string } = { updated_at: new Date().toISOString() };
+  if (preferences.language) payload.language = preferences.language;
+  if (preferences.theme) payload.theme = preferences.theme;
+  if (preferences.glassEnabled !== undefined) payload.glass_enabled = preferences.glassEnabled;
+  if (preferences.glassStrength !== undefined) payload.glass_strength = preferences.glassStrength;
+  return payload;
+}
 type AuthState = {
   user: User | null;
   profile: Profile | null;
@@ -68,12 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = useCallback(async () => { await loadProfile(user); }, [loadProfile, user]);
   const savePreferences = useCallback(async (preferences: Partial<Preferences>) => {
     if (!user) return;
-    const payload: { language?: Lang; theme?: Theme; glass_enabled?: boolean; glass_strength?: number; updated_at?: string } = { updated_at: new Date().toISOString() };
-    if (preferences.language) payload.language = preferences.language;
-    if (preferences.theme) payload.theme = preferences.theme;
-    if (preferences.glassEnabled !== undefined) payload.glass_enabled = preferences.glassEnabled;
-    if (preferences.glassStrength !== undefined) payload.glass_strength = preferences.glassStrength;
-    const { error } = await supabase.from("settings").update(payload).eq("user_id", user.id);
+    const { error } = await supabase.from("settings").update(preferencesPayload(preferences)).eq("user_id", user.id);
     if (error) throw error;
   }, [user]);
   const signOut = useCallback(async () => {
