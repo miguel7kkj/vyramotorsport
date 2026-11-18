@@ -8,6 +8,13 @@
       "when": 1794562411194,
       "tag": "0000_vyra_social_backend",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794994257949,
+      "tag": "0001_tighten_conversation_and_media_access",
+      "breakpoints": true
     }
   ]
 }
