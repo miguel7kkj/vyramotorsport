@@ -5,7 +5,9 @@ import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { GlassDropdown } from "@/components/glass/GlassDropdown";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { PageHeader } from "@/components/vyra/AppShell";
-import { modalities, compact } from "@/data/demo";
+import { useModalities } from "@/lib/social";
+
+const compact = (n: number) => new Intl.NumberFormat(undefined, { notation: "compact" }).format(n);
 
 export const Route = createFileRoute("/_authenticated/modalities/")({
   head: () => ({ meta: [
@@ -21,6 +23,7 @@ function Modalities() {
   const { t } = useTranslation();
   const [view, setView] = useState<"grid" | "list">("grid");
   const [sort, setSort] = useState<"members" | "name">("members");
+  const { data: modalities = [] } = useModalities();
   const list = [...modalities].sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.members - a.members));
   return (
     <>
