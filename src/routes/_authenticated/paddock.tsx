@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Bell, Settings } from "lucide-react";
+import { Bell, Settings, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/vyra/AppShell";
 import { VyraLogo } from "@/components/vyra/VyraLogo";
@@ -16,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/paddock")({
     { name: "description", content: "Seu feed do automobilismo: F1, NASCAR, Endurance, Kart e mais." },
     { property: "og:title", content: "Paddock · VYRA Social" },
     { property: "og:description", content: "Seu feed do automobilismo na VYRA Social." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: Paddock,
 });
@@ -27,6 +29,7 @@ function Paddock() {
   return (
     <>
       <PageHeader title={<VyraLogo />} right={<>
+        <Link to="/messages" aria-label={t("nav.messages")} className="grid size-10 place-items-center rounded-full hover:bg-accent"><Mail className="size-5" /></Link>
         <Link to="/notifications" aria-label={t("nav.notifications")}><GlassButton size="icon" variant="ghost" className="relative" tabIndex={-1}><Bell className="size-5" />{unread > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-primary" />}</GlassButton></Link>
         <Link to="/settings" aria-label={t("nav.settings")}><GlassButton size="icon" variant="ghost" tabIndex={-1}><Settings className="size-5" /></GlassButton></Link>
       </>}>

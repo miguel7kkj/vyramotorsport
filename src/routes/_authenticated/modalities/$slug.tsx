@@ -12,7 +12,7 @@ const compact = (n: number) => new Intl.NumberFormat(undefined, { notation: "com
 export const Route = createFileRoute("/_authenticated/modalities/$slug")({
   head: ({ params }) => {
     const n = params.slug.toUpperCase();
-    return { meta: [{ title: `${n} · VYRA Social` }, { name: "description", content: `Publicações e comunidades de ${n}.` }, { property: "og:title", content: `${n} · VYRA Social` }, { property: "og:description", content: `Comunidade de ${n} na VYRA Social.` }] };
+    return { meta: [{ title: `${n} · VYRA Social` }, { name: "description", content: `Publicações e comunidades de ${n}.` }, { property: "og:title", content: `${n} · VYRA Social` }, { property: "og:description", content: `Comunidade de ${n} na VYRA Social.` }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] };
   },
   component: ModalityPage,
 });

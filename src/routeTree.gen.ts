@@ -19,6 +19,8 @@ import { Route as AuthenticatedExploreRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedPaddockRouteImport } from './routes/_authenticated/paddock'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
+import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authenticated/messages/$id'
 import { Route as AuthenticatedModalitiesIndexRouteImport } from './routes/_authenticated/modalities/index'
 import { Route as AuthenticatedModalitiesSlugRouteImport } from './routes/_authenticated/modalities/$slug'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u/$username'
@@ -73,6 +75,17 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMessagesIndexRoute =
+  AuthenticatedMessagesIndexRouteImport.update({
+    id: '/messages/',
+    path: '/messages/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMessagesIdRoute = AuthenticatedMessagesIdRouteImport.update({
+  id: '/messages/$id',
+  path: '/messages/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedModalitiesIndexRoute =
   AuthenticatedModalitiesIndexRouteImport.update({
     id: '/modalities/',
@@ -101,8 +114,10 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/paddock': typeof AuthenticatedPaddockRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
+  '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/modalities/': typeof AuthenticatedModalitiesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -115,8 +130,10 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/paddock': typeof AuthenticatedPaddockRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
+  '/messages': typeof AuthenticatedMessagesIndexRoute
   '/modalities': typeof AuthenticatedModalitiesIndexRoute
 }
 export interface FileRoutesById {
@@ -131,8 +148,10 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/paddock': typeof AuthenticatedPaddockRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/_authenticated/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
+  '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/modalities/': typeof AuthenticatedModalitiesIndexRoute
 }
 export interface FileRouteTypes {
@@ -147,8 +166,10 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paddock'
     | '/settings'
+    | '/messages/$id'
     | '/modalities/$slug'
     | '/u/$username'
+    | '/messages/'
     | '/modalities/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -161,8 +182,10 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paddock'
     | '/settings'
+    | '/messages/$id'
     | '/modalities/$slug'
     | '/u/$username'
+    | '/messages'
     | '/modalities'
   id:
     | '__root__'
@@ -176,8 +199,10 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/paddock'
     | '/_authenticated/settings'
+    | '/_authenticated/messages/$id'
     | '/_authenticated/modalities/$slug'
     | '/_authenticated/u/$username'
+    | '/_authenticated/messages/'
     | '/_authenticated/modalities/'
   fileRoutesById: FileRoutesById
 }
@@ -262,6 +287,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/messages/': {
+      id: '/_authenticated/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/messages/$id': {
+      id: '/_authenticated/messages/$id'
+      path: '/messages/$id'
+      fullPath: '/messages/$id'
+      preLoaderRoute: typeof AuthenticatedMessagesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/modalities/': {
       id: '/_authenticated/modalities/'
       path: '/modalities'
@@ -291,8 +330,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPaddockRoute: typeof AuthenticatedPaddockRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedMessagesIdRoute: typeof AuthenticatedMessagesIdRoute
   AuthenticatedModalitiesSlugRoute: typeof AuthenticatedModalitiesSlugRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
+  AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedModalitiesIndexRoute: typeof AuthenticatedModalitiesIndexRoute
 }
 
@@ -301,8 +342,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPaddockRoute: AuthenticatedPaddockRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedMessagesIdRoute: AuthenticatedMessagesIdRoute,
   AuthenticatedModalitiesSlugRoute: AuthenticatedModalitiesSlugRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
+  AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedModalitiesIndexRoute: AuthenticatedModalitiesIndexRoute,
 }
 

@@ -6,7 +6,13 @@
 - [x] Permitir recuperação de senha sem exigir senha oculta.
 - [x] Exibir somente resultados correspondentes à busca.
 - [x] Persistir idioma e tema na conta.
-- [ ] Testar os fluxos corrigidos e fechar os achados.
+- [x] Testar os seis fluxos corrigidos (publicação, perfil, login, recuperação, busca e preferências).
+
+## Continuação atual
+- [ ] Mensagens privadas: lista, busca de participantes, envio de texto, paginação e estado de leitura; validar com sessão real.
+- [ ] Segurança das fotos de perfil: aguarda escolha de quem pode visualizar.
+- [ ] Mensagens: tempo real, bloqueio na conversa e compartilhamento de posts.
+- [ ] Administração e moderação, PWA e validação final: próximas entregas.
 
 - [ ] Corrigir idioma, transições e preferências de Liquid Glass (intensidade e desligar).
 - [ ] Adicionar GlassSurface, logos oficiais disponíveis e identidade F1 Brookhaven / Roracing.

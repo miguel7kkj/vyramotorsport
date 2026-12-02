@@ -15,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/modalities/")({
     { name: "description", content: "Fórmula 1, NASCAR, IndyCar, F2, F3, Endurance, Kart e mais." },
     { property: "og:title", content: "Modalidades · VYRA Social" },
     { property: "og:description", content: "Comunidades por categoria do automobilismo." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: Modalities,
 });

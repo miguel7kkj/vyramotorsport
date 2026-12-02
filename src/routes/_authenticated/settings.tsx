@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/settings")({
     { name: "description", content: "Aparência, idioma, privacidade e conta na VYRA Social." },
     { property: "og:title", content: "Configurações · VYRA Social" },
     { property: "og:description", content: "Ajuste sua experiência na VYRA Social." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: SettingsPage,
 });

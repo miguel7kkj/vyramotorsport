@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Flag, Settings, Feather } from "lucide-react";
+import { Flag, Settings, Feather, Mail } from "lucide-react";
 import { navItems, activeKey } from "@/components/vyra/nav-items";
 import { VyraLogo } from "@/components/vyra/VyraLogo";
 import { GlassButton } from "./GlassButton";
@@ -16,9 +16,11 @@ export function GlassNavigation({ onCreate, unread }: { onCreate: () => void; un
   let active: string = activeKey(path);
   if (path.startsWith("/modalities")) active = "modalities";
   if (path.startsWith("/settings")) active = "settings";
+  if (path.startsWith("/messages")) active = "messages";
   const items = [
     ...navItems.filter((i) => i.to).map((i) => ({ key: i.key, to: i.to as string, icon: i.icon })),
     { key: "modalities", to: "/modalities", icon: Flag },
+    { key: "messages", to: "/messages", icon: Mail },
     { key: "settings", to: "/settings", icon: Settings },
   ];
   return (

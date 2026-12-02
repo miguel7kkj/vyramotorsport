@@ -1,7 +1,7 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { BadgeCheck, Settings, ArrowLeft } from "lucide-react";
+import { BadgeCheck, Settings, ArrowLeft, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/vyra/Avatar";
 import { FeedList } from "@/components/vyra/FeedList";
@@ -12,6 +12,7 @@ import { coverImage } from "@/data/demo";
 import { useAuth } from "@/lib/auth";
 import { compact, useFollow, useIsFollowing, useProfileByUsername } from "@/lib/social";
 import { cn } from "@/lib/utils";
+import { useStartConversation } from "@/lib/messages";
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => {
@@ -37,6 +38,8 @@ function Profile() {
   const mine = !!user && authUser?.id === user.id;
   const following = useIsFollowing(mine ? undefined : user?.id);
   const follow = useFollow();
+  const start = useStartConversation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<"posts" | "media">("posts");
 
   if (profileQuery.isPending) return <div className="p-4"><div className="skeleton h-48 rounded-3xl" /><div className="mt-4 flex gap-3"><div className="skeleton size-20 rounded-full" /><div className="mt-5 flex-1 space-y-3"><div className="skeleton h-6 w-1/2" /><div className="skeleton h-4 w-1/3" /></div></div></div>;
@@ -57,6 +60,7 @@ function Profile() {
       <div className="px-4">
         <div className="relative -mt-12 flex items-end justify-between">
           <div className="rounded-full bg-background p-1 shadow-lg"><Avatar user={user} size={88} /></div>
+          {!mine && <GlassButton size="icon" aria-label={t("nav.messages")} disabled={start.isPending} onClick={() => start.mutate(user.id, { onSuccess: (id) => { void navigate({ to: "/messages/$id", params: { id } }); }, onError: () => glassToast(t("messages.restricted")) })}><Mail className="size-5" /></GlassButton>}
           <GlassButton variant={mine || following.data ? "outline" : "primary"} size="sm" disabled={follow.isPending} onClick={() => {
             if (mine) { glassToast(t("settings.soon")); return; }
             follow.mutate({ targetId: user.id, on: !following.data }, { onError: (error) => glassToast(error.message) });
