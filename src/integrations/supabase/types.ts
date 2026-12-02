@@ -20,6 +20,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -53,6 +54,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -90,6 +92,7 @@ export type Database = {
           parent_id: string | null
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -138,6 +141,7 @@ export type Database = {
           last_read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           last_read_at?: string
@@ -171,6 +175,7 @@ export type Database = {
           id: string
           last_message_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -189,6 +194,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -223,6 +229,7 @@ export type Database = {
           posts_count: number
           tag: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -243,6 +250,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -279,6 +287,7 @@ export type Database = {
           sender_id: string
           shared_post_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -331,6 +340,7 @@ export type Database = {
           sort_order: number
           topic: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hue?: number
@@ -365,6 +375,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -412,6 +423,7 @@ export type Database = {
           hashtag_id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           hashtag_id: string
           post_id: string
@@ -448,6 +460,7 @@ export type Database = {
           post_id: string
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           height?: number | null
@@ -484,6 +497,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           post_id: string
           user_id: string
@@ -525,6 +539,7 @@ export type Database = {
           updated_at: string
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body?: string
@@ -584,6 +599,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string
@@ -636,6 +652,7 @@ export type Database = {
           reviewed_at: string | null
           status: Database["public"]["Enums"]["report_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -688,6 +705,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           post_id: string
@@ -729,6 +747,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           dm_policy?: string
           glass_enabled?: boolean
@@ -772,6 +791,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
