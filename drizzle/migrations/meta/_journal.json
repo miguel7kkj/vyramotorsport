@@ -15,6 +15,13 @@
       "when": 1794994257949,
       "tag": "0001_tighten_conversation_and_media_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796415544014,
+      "tag": "0002_bind_avatar_reads_to_profile_visibility",
+      "breakpoints": true
     }
   ]
 }

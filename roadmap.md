@@ -9,8 +9,9 @@
 - [x] Testar os seis fluxos corrigidos (publicação, perfil, login, recuperação, busca e preferências).
 
 ## Continuação atual
-- [ ] Mensagens privadas: lista, busca de participantes, envio de texto, paginação e estado de leitura; validar com sessão real.
-- [ ] Segurança das fotos de perfil: aguarda escolha de quem pode visualizar.
+- [x] Mensagens privadas: lista, busca de participantes, envio de texto, paginação e estado de leitura; envio/resposta/persistência validados entre duas contas de teste em celular e desktop.
+- [x] Segurança das fotos de perfil: restringir a quem pode ver o perfil e respeitar bloqueios (escolha padrão após pergunta pulada).
+- [ ] Privacidade de seguidores, curtidas e republicações: aguarda escolha do usuário.
 - [ ] Mensagens: tempo real, bloqueio na conversa e compartilhamento de posts.
 - [ ] Administração e moderação, PWA e validação final: próximas entregas.
 

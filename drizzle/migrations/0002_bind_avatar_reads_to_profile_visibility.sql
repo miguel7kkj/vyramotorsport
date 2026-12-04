@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Signed-in users read avatars" ON storage.objects;
+CREATE POLICY "Viewers read visible profile avatars" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'avatars' AND (owner_id = (SELECT auth.uid()::text) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id::text = objects.owner_id AND public.can_view_author(p.id))));
