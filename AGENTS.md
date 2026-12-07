@@ -35,3 +35,4 @@ use the editor.
 - Phase 1 demo data lives only in src/data/demo.ts and src/lib/demo-store.tsx; replace with backend queries in later phases, don't spread mock data elsewhere.
 - Series badges are text-only until official logo files are provided; never invent official logos.
 - Private messaging uses the existing start_conversation RPC and user-scoped storage queries; conversation membership policies remain the authorization boundary.
+- Social interaction reads preserve owner access; other reads require visible profiles and, for likes/reposts, a visible non-hidden post, so blocks and privacy apply without breaking undo actions.

@@ -11,7 +11,7 @@
 ## Continuação atual
 - [x] Mensagens privadas: lista, busca de participantes, envio de texto, paginação e estado de leitura; envio/resposta/persistência validados entre duas contas de teste em celular e desktop.
 - [x] Segurança das fotos de perfil: restringir a quem pode ver o perfil e respeitar bloqueios (escolha padrão após pergunta pulada).
-- [ ] Privacidade de seguidores, curtidas e republicações: aguarda escolha do usuário.
+- [x] Privacidade de seguidores, curtidas e republicações: relações alheias limitadas a perfis/publicações visíveis, com bloqueios e conteúdo oculto; acesso próprio, contadores e persistência dos botões validados com duas contas de teste.
 - [ ] Mensagens: tempo real, bloqueio na conversa e compartilhamento de posts.
 - [ ] Administração e moderação, PWA e validação final: próximas entregas.
 
