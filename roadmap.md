@@ -13,7 +13,10 @@
 - [x] Segurança das fotos de perfil: restringir a quem pode ver o perfil e respeitar bloqueios (escolha padrão após pergunta pulada).
 - [x] Privacidade de seguidores, curtidas e republicações: relações alheias limitadas a perfis/publicações visíveis, com bloqueios e conteúdo oculto; acesso próprio, contadores e persistência dos botões validados com duas contas de teste.
 - [ ] Mensagens: tempo real, bloqueio na conversa e compartilhamento de posts.
-- [ ] Administração e moderação, PWA e validação final: próximas entregas.
+- [ ] Administração e moderação: próximas entregas.
+- [x] PWA: manifesto e ícones de tela inicial, sem modo offline; arquivos, acesso conectado/desconectado e abertura/recarregamento do Paddock validados em celular e desktop.
+- [ ] Instalação real pelo navegador do celular: aguarda publicação e conferência em dispositivo físico.
+- [ ] Validação final das fases restantes.
 
 - [ ] Corrigir idioma, transições e preferências de Liquid Glass (intensidade e desligar).
 - [ ] Adicionar GlassSurface, logos oficiais disponíveis e identidade F1 Brookhaven / Roracing.

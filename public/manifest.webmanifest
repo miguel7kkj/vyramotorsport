@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "VYRA Social",
+  "short_name": "VYRA",
+  "description": "A comunidade do automobilismo na palma da sua mão.",
+  "lang": "pt-BR",
+  "start_url": "/paddock",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#141518",
+  "background_color": "#141518",
+  "categories": ["social", "sports"],
+  "icons": [
+    { "src": "/icons/vyra-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/vyra-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/vyra-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

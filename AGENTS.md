@@ -36,3 +36,4 @@ use the editor.
 - Series badges are text-only until official logo files are provided; never invent official logos.
 - Private messaging uses the existing start_conversation RPC and user-scoped storage queries; conversation membership policies remain the authorization boundary.
 - Social interaction reads preserve owner access; other reads require visible profiles and, for likes/reposts, a visible non-hidden post, so blocks and privacy apply without breaking undo actions.
+- Home-screen installation uses a root-scoped manifest and brand-derived PNG icons, launching the existing protected Paddock; do not add an app-shell service worker unless offline use is explicitly requested, to keep previews and private data uncached.
