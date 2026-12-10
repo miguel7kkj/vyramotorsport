@@ -811,6 +811,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_send_message: { Args: { conv: string }; Returns: boolean }
       can_view_author: { Args: { author: string }; Returns: boolean }
       has_role: {
         Args: {

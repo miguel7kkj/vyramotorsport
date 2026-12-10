@@ -16,6 +16,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedExploreRouteImport } from './routes/_authenticated/explore'
+import { Route as AuthenticatedModerationRouteImport } from './routes/_authenticated/moderation'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedPaddockRouteImport } from './routes/_authenticated/paddock'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -23,6 +24,7 @@ import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authenticated/messages/$id'
 import { Route as AuthenticatedModalitiesIndexRouteImport } from './routes/_authenticated/modalities/index'
 import { Route as AuthenticatedModalitiesSlugRouteImport } from './routes/_authenticated/modalities/$slug'
+import { Route as AuthenticatedPostIdRouteImport } from './routes/_authenticated/post/$id'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u/$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -57,6 +59,11 @@ const TermsRoute = TermsRouteImport.update({
 const AuthenticatedExploreRoute = AuthenticatedExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModerationRoute = AuthenticatedModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotificationsRoute =
@@ -98,6 +105,11 @@ const AuthenticatedModalitiesSlugRoute =
     path: '/modalities/$slug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPostIdRoute = AuthenticatedPostIdRouteImport.update({
+  id: '/post/$id',
+  path: '/post/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedUUsernameRoute = AuthenticatedUUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
@@ -111,11 +123,13 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/explore': typeof AuthenticatedExploreRoute
+  '/moderation': typeof AuthenticatedModerationRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/paddock': typeof AuthenticatedPaddockRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
+  '/post/$id': typeof AuthenticatedPostIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/modalities/': typeof AuthenticatedModalitiesIndexRoute
@@ -127,11 +141,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/explore': typeof AuthenticatedExploreRoute
+  '/moderation': typeof AuthenticatedModerationRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/paddock': typeof AuthenticatedPaddockRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
+  '/post/$id': typeof AuthenticatedPostIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/messages': typeof AuthenticatedMessagesIndexRoute
   '/modalities': typeof AuthenticatedModalitiesIndexRoute
@@ -145,11 +161,13 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/_authenticated/explore': typeof AuthenticatedExploreRoute
+  '/_authenticated/moderation': typeof AuthenticatedModerationRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/paddock': typeof AuthenticatedPaddockRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/_authenticated/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
+  '/_authenticated/post/$id': typeof AuthenticatedPostIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/modalities/': typeof AuthenticatedModalitiesIndexRoute
@@ -163,11 +181,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/explore'
+    | '/moderation'
     | '/notifications'
     | '/paddock'
     | '/settings'
     | '/messages/$id'
     | '/modalities/$slug'
+    | '/post/$id'
     | '/u/$username'
     | '/messages/'
     | '/modalities/'
@@ -179,11 +199,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/explore'
+    | '/moderation'
     | '/notifications'
     | '/paddock'
     | '/settings'
     | '/messages/$id'
     | '/modalities/$slug'
+    | '/post/$id'
     | '/u/$username'
     | '/messages'
     | '/modalities'
@@ -196,11 +218,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/_authenticated/explore'
+    | '/_authenticated/moderation'
     | '/_authenticated/notifications'
     | '/_authenticated/paddock'
     | '/_authenticated/settings'
     | '/_authenticated/messages/$id'
     | '/_authenticated/modalities/$slug'
+    | '/_authenticated/post/$id'
     | '/_authenticated/u/$username'
     | '/_authenticated/messages/'
     | '/_authenticated/modalities/'
@@ -266,6 +290,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExploreRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/moderation': {
+      id: '/_authenticated/moderation'
+      path: '/moderation'
+      fullPath: '/moderation'
+      preLoaderRoute: typeof AuthenticatedModerationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/notifications': {
       id: '/_authenticated/notifications'
       path: '/notifications'
@@ -315,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedModalitiesSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/post/$id': {
+      id: '/_authenticated/post/$id'
+      path: '/post/$id'
+      fullPath: '/post/$id'
+      preLoaderRoute: typeof AuthenticatedPostIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/u/$username': {
       id: '/_authenticated/u/$username'
       path: '/u/$username'
@@ -327,11 +365,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedExploreRoute: typeof AuthenticatedExploreRoute
+  AuthenticatedModerationRoute: typeof AuthenticatedModerationRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedPaddockRoute: typeof AuthenticatedPaddockRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedMessagesIdRoute: typeof AuthenticatedMessagesIdRoute
   AuthenticatedModalitiesSlugRoute: typeof AuthenticatedModalitiesSlugRoute
+  AuthenticatedPostIdRoute: typeof AuthenticatedPostIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
   AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedModalitiesIndexRoute: typeof AuthenticatedModalitiesIndexRoute
@@ -339,11 +379,13 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExploreRoute: AuthenticatedExploreRoute,
+  AuthenticatedModerationRoute: AuthenticatedModerationRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedPaddockRoute: AuthenticatedPaddockRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedMessagesIdRoute: AuthenticatedMessagesIdRoute,
   AuthenticatedModalitiesSlugRoute: AuthenticatedModalitiesSlugRoute,
+  AuthenticatedPostIdRoute: AuthenticatedPostIdRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
   AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedModalitiesIndexRoute: AuthenticatedModalitiesIndexRoute,

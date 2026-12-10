@@ -8,7 +8,7 @@ import { FeedList } from "@/components/vyra/FeedList";
 import { ModalityBadge } from "@/components/vyra/ModalityBadge";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { glassToast } from "@/components/glass/GlassToast";
-import { coverImage } from "@/data/demo";
+import { AccountControls } from "@/components/vyra/AccountControls";
 import { useAuth } from "@/lib/auth";
 import { compact, useFollow, useIsFollowing, useProfileByUsername } from "@/lib/social";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,7 @@ function Profile() {
   const start = useStartConversation();
   const navigate = useNavigate();
   const [tab, setTab] = useState<"posts" | "media">("posts");
+  const [editing, setEditing] = useState(false);
 
   if (profileQuery.isPending) return <div className="p-4"><div className="skeleton h-48 rounded-3xl" /><div className="mt-4 flex gap-3"><div className="skeleton size-20 rounded-full" /><div className="mt-5 flex-1 space-y-3"><div className="skeleton h-6 w-1/2" /><div className="skeleton h-4 w-1/3" /></div></div></div>;
   if (!user) throw notFound();
@@ -49,7 +50,7 @@ function Profile() {
     <>
       <div className="relative">
         <div className="relative h-48 overflow-hidden md:mx-4 md:mt-4 md:h-56 md:rounded-3xl">
-          <img src={user.coverUrl ?? coverImage} alt="" width={1600} height={608} className="size-full object-cover" />
+          {user.coverUrl ? <img src={user.coverUrl} alt="" width={1600} height={608} className="size-full object-cover" /> : <div className="size-full bg-muted" />}
           <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-transparent to-background" />
         </div>
         <div className="absolute inset-x-4 top-[max(env(safe-area-inset-top),12px)] flex justify-between md:top-7">
@@ -62,7 +63,7 @@ function Profile() {
           <div className="rounded-full bg-background p-1 shadow-lg"><Avatar user={user} size={88} /></div>
           {!mine && <GlassButton size="icon" aria-label={t("nav.messages")} disabled={start.isPending} onClick={() => start.mutate(user.id, { onSuccess: (id) => { void navigate({ to: "/messages/$id", params: { id } }); }, onError: () => glassToast(t("messages.restricted")) })}><Mail className="size-5" /></GlassButton>}
           <GlassButton variant={mine || following.data ? "outline" : "primary"} size="sm" disabled={follow.isPending} onClick={() => {
-            if (mine) { glassToast(t("settings.soon")); return; }
+            if (mine) { setEditing(true); return; }
             follow.mutate({ targetId: user.id, on: !following.data }, { onError: (error) => glassToast(error.message) });
           }}>{mine ? t("profile.edit") : following.data ? t("profile.following") : t("profile.follow")}</GlassButton>
         </div>
@@ -80,6 +81,7 @@ function Profile() {
         </div>
         <div className="space-y-3 pt-3"><FeedList kind={{ type: "author", authorId: user.id, mediaOnly: tab === "media" }} /></div>
       </div>
+      <AccountControls panel={editing ? "account" : null} onClose={() => setEditing(false)} />
     </>
   );
 }

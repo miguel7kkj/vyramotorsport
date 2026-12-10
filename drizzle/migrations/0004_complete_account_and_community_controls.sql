@@ -1,0 +1,11 @@
+CREATE OR REPLACE FUNCTION public.can_send_message(conv uuid) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$ SELECT auth.uid() IS NOT NULL AND public.is_member(conv,auth.uid()) AND NOT EXISTS (SELECT 1 FROM public.conversation_members m LEFT JOIN public.settings s ON s.user_id=m.user_id WHERE m.conversation_id=conv AND m.user_id<>auth.uid() AND (public.is_blocked_between(m.user_id,auth.uid()) OR s.dm_policy='nobody' OR (s.dm_policy='following' AND NOT EXISTS (SELECT 1 FROM public.follows f WHERE f.follower_id=m.user_id AND f.following_id=auth.uid())))) $$;
+REVOKE EXECUTE ON FUNCTION public.can_send_message(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.can_send_message(uuid) TO authenticated, service_role;
+DROP POLICY "Members send messages" ON public.messages;
+CREATE POLICY "Members send messages" ON public.messages FOR INSERT TO authenticated WITH CHECK (auth.uid()=sender_id AND public.can_send_message(conversation_id) AND (shared_post_id IS NULL OR EXISTS (SELECT 1 FROM public.posts p WHERE p.id=shared_post_id AND NOT p.is_hidden AND public.can_view_author(p.author_id))));
+REVOKE UPDATE ON public.profiles FROM authenticated;
+GRANT UPDATE (username,display_name,bio,avatar_url,cover_url,favorite_modality,is_private,updated_at) ON public.profiles TO authenticated;
+CREATE OR REPLACE FUNCTION public.ring_community_change() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ DECLARE uid uuid; BEGIN IF TG_TABLE_NAME='messages' THEN FOR uid IN SELECT user_id FROM public.conversation_members WHERE conversation_id=NEW.conversation_id LOOP PERFORM realtime.send('{}'::jsonb,'changed','community:'||uid::text,true); END LOOP; ELSE PERFORM realtime.send('{}'::jsonb,'changed','community:'||NEW.user_id::text,true); END IF; RETURN NEW; END $$;
+CREATE TRIGGER messages_community_ring AFTER INSERT ON public.messages FOR EACH ROW EXECUTE FUNCTION public.ring_community_change();
+CREATE TRIGGER notifications_community_ring AFTER INSERT OR UPDATE ON public.notifications FOR EACH ROW EXECUTE FUNCTION public.ring_community_change();
+CREATE POLICY "Own community broadcasts" ON realtime.messages FOR SELECT TO authenticated USING (realtime.topic()='community:'||(SELECT auth.uid())::text);

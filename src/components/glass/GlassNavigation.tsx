@@ -1,7 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
-import { Flag, Settings, Feather, Mail } from "lucide-react";
+import { Flag, Settings, Feather, Mail, LogOut } from "lucide-react";
+import { useState } from "react";
+import { AccountControls } from "@/components/vyra/AccountControls";
 import { navItems, activeKey } from "@/components/vyra/nav-items";
 import { VyraLogo } from "@/components/vyra/VyraLogo";
 import { GlassButton } from "./GlassButton";
@@ -12,6 +14,7 @@ import { useAuth } from "@/lib/auth";
 export function GlassNavigation({ onCreate, unread }: { onCreate: () => void; unread: number }) {
   const { t } = useTranslation();
   const { profile } = useAuth();
+  const [exit, setExit] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
   let active: string = activeKey(path);
   if (path.startsWith("/modalities")) active = "modalities";
@@ -41,6 +44,8 @@ export function GlassNavigation({ onCreate, unread }: { onCreate: () => void; un
         })}
       </nav>
       <GlassButton variant="primary" size="lg" onClick={onCreate} className="mt-3 w-full px-0"><Feather className="size-5" /><span className="hidden lg:inline">{t("nav.create")}</span></GlassButton>
+      <GlassButton variant="ghost" aria-label={t("accountUi.signOut")} onClick={() => setExit(true)} className="mt-auto w-full px-0"><LogOut className="size-5" /><span className="hidden lg:inline">{t("accountUi.signOut")}</span></GlassButton>
+      <AccountControls panel={exit ? "signOut" : null} onClose={() => setExit(false)} />
     </aside>
   );
 }

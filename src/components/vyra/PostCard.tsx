@@ -1,7 +1,7 @@
 import { memo, Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
-import { Heart, MessageCircle, Repeat2, Share, Bookmark, MoreHorizontal, Flag, Trash2, Eye } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Share, Bookmark, MoreHorizontal, Flag, Trash2, Eye, Mail, UserX, Link as LinkIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "./Avatar";
 import { ModalityBadge } from "./ModalityBadge";
@@ -12,6 +12,9 @@ import { useAuth } from "@/lib/auth";
 import { compact, timeAgo, trackView, useDeletePost, useToggle } from "@/lib/social";
 import type { SocialPost } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useBlock } from "@/lib/account";
+import { ReportDialog, SharePostDialog } from "./PostDialogs";
+import { GlassButton } from "@/components/glass/GlassButton";
 
 /** Renders #hashtags and @mentions as links. Text is rendered as React text nodes (no HTML injection). */
 export function RichText({ text }: { text: string }) {
@@ -39,7 +42,7 @@ function Media({ post }: { post: SocialPost }) {
   return (
     <div className={cn("mt-3 grid gap-1 overflow-hidden rounded-2xl border border-border bg-muted", many && "grid-cols-2")} data-no-swipe>
       {post.media.map((m) => m.kind === "video"
-        ? <video key={m.id} src={m.url} controls playsInline preload="metadata" className={cn("w-full bg-black object-contain", many ? "aspect-square" : "max-h-[70vh]")} />
+        ? <video key={m.id} src={m.url} controls playsInline preload="metadata" aria-label={post.text || "Vídeo"} className={cn("w-full bg-muted object-contain", many ? "aspect-square" : "max-h-[70vh]")} />
         : <img key={m.id} src={m.url} alt="" loading="lazy" decoding="async" className={cn("w-full object-cover", many ? "aspect-square" : "max-h-[70vh]")} />)}
     </div>
   );
@@ -51,6 +54,9 @@ export const PostCard = memo(function PostCard({ post }: { post: SocialPost }) {
   const like = useToggle("like"), save = useToggle("save"), repost = useToggle("repost");
   const del = useDeletePost();
   const [comments, setComments] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const block = useBlock();
   const ref = useRef<HTMLElement>(null);
   const u = post.author;
   const mine = user?.id === u.id;
@@ -73,7 +79,7 @@ export const PostCard = memo(function PostCard({ post }: { post: SocialPost }) {
         <GlassDropdown trigger={<button aria-label={t("post.more")} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-accent"><MoreHorizontal className="size-5" /></button>}
           items={mine
             ? [{ label: t("post.delete"), icon: Trash2, destructive: true, onSelect: () => del.mutate(post.id, { onSuccess: () => glassToast(t("post.deleted")), onError: fail }) }]
-            : [{ label: t("post.report"), icon: Flag, destructive: true, onSelect: () => glassToast(t("post.reported")) }]} />
+            : [{ label: t("post.report"), icon: Flag, destructive: true, onSelect: () => setReportOpen(true) }, { label: t("accountUi.block"), icon: UserX, destructive: true, onSelect: () => { if (window.confirm(t("accountUi.block"))) block.mutate({ target: u.id, blocked: true }, { onSuccess: () => glassToast(t("accountUi.blocked")), onError: fail }); } }]} />
       </header>
       {post.text && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed"><RichText text={post.text} /></p>}
       <Media post={post} />
@@ -92,9 +98,11 @@ export const PostCard = memo(function PostCard({ post }: { post: SocialPost }) {
         <Action icon={Repeat2} label={t("post.repost")} count={post.reposts} active={post.reposted} activeClass="text-success" onClick={() => repost.mutate({ post, on: !post.reposted }, { onSuccess: () => glassToast(post.reposted ? t("post.unreposted") : t("post.reposted")), onError: fail })} />
         <Action icon={Bookmark} label={t("post.save")} active={post.saved} activeClass="text-primary" onClick={() => save.mutate({ post, on: !post.saved }, { onSuccess: () => glassToast(post.saved ? t("post.unsaved") : t("post.saved"), "save"), onError: fail })} />
         <span className="flex items-center gap-1 px-2 text-sm text-muted-foreground" aria-label={t("post.views")}><Eye className="size-4" />{compact(post.views)}</span>
-        <Action icon={Share} label={t("post.share")} onClick={() => { void navigator.clipboard?.writeText(`${location.origin}/u/${u.username}?post=${post.id}`); glassToast(t("post.copied")); }} />
+        <GlassDropdown trigger={<GlassButton size="icon" variant="ghost" aria-label={t("post.share")}><Share className="size-[19px]" /></GlassButton>} items={[{ label: t("accountUi.shareMessage"), icon: Mail, onSelect: () => setShareOpen(true) }, { label: t("post.share"), icon: LinkIcon, onSelect: () => { void navigator.clipboard.writeText(`${location.origin}/post/${post.id}`).then(() => glassToast(t("post.copied"))).catch(() => glassToast(t("accountUi.failed"))); } }]} />
       </footer>
       <CommentsSheet post={post} open={comments} onOpenChange={setComments} />
+      <ReportDialog post={post} open={reportOpen} onClose={() => setReportOpen(false)} />
+      {shareOpen && <SharePostDialog post={post} open={shareOpen} onClose={() => setShareOpen(false)} />}
     </article>
   );
 });

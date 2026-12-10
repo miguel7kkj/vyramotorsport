@@ -1,10 +1,12 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { accountCopy } from "./account-copy";
 
 export const LANGS = ["pt-BR", "en", "es"] as const;
 export type Lang = (typeof LANGS)[number];
 
 const pt = {
+  accountUi: accountCopy["pt-BR"],
   messages: { search: "Buscar pessoas para conversar…", refresh: "Atualizar conversas", restricted: "Esta pessoa não pode receber suas mensagens.", failed: "Não foi possível carregar ou enviar a mensagem. Tente novamente.", unavailable: "Conversa indisponível.", noMessages: "Nenhuma mensagem ainda.", empty: "Você ainda não tem conversas.", unread: "Mensagens não lidas", older: "Mensagens anteriores", write: "Escreva uma mensagem…", send: "Enviar mensagem" },
   nav: { paddock: "Paddock", explore: "Explorar", create: "Publicar", notifications: "Notificações", profile: "Perfil", modalities: "Modalidades", settings: "Configurações", messages: "Mensagens" },
   landing: { eyebrow: "A rede social do automobilismo", titleA: "O automobilismo", titleB: "nos une.", subtitle: "Seu paddock, suas categorias e sua comunidade em uma experiência premium.", join: "Entrar na VYRA", open: "Abrir a VYRA", discover: "Descobrir", live: "Comunidade em movimento", features: "Feita para quem vive corridas", built: "Tudo que move sua paixão.", cta: "Seu lugar no paddock começa agora." },
@@ -23,6 +25,7 @@ const pt = {
 };
 type Dict = typeof pt;
 const en: Dict = {
+  accountUi: accountCopy.en,
   messages: { search: "Find people to message…", refresh: "Refresh conversations", restricted: "This person cannot receive your messages.", failed: "Could not load or send the message. Try again.", unavailable: "Conversation unavailable.", noMessages: "No messages yet.", empty: "You have no conversations yet.", unread: "Unread messages", older: "Older messages", write: "Write a message…", send: "Send message" },
   nav: { paddock: "Paddock", explore: "Explore", create: "Post", notifications: "Notifications", profile: "Profile", modalities: "Series", settings: "Settings", messages: "Messages" },
   landing: { eyebrow: "The motorsport social network", titleA: "Motorsport", titleB: "unites us.", subtitle: "Your paddock, your series and your community in one premium experience.", join: "Join VYRA", open: "Open VYRA", discover: "Discover", live: "A community in motion", features: "Built for racing people", built: "Everything that drives your passion.", cta: "Your place in the paddock starts now." },
@@ -40,6 +43,7 @@ const en: Dict = {
   common: { close: "Close", back: "Back", now: "now", retry: "Try again" },
 };
 const es: Dict = {
+  accountUi: accountCopy.es,
   messages: { search: "Buscar personas para conversar…", refresh: "Actualizar conversaciones", restricted: "Esta persona no puede recibir tus mensajes.", failed: "No se pudo cargar o enviar el mensaje. Inténtalo de nuevo.", unavailable: "Conversación no disponible.", noMessages: "Aún no hay mensajes.", empty: "Aún no tienes conversaciones.", unread: "Mensajes no leídos", older: "Mensajes anteriores", write: "Escribe un mensaje…", send: "Enviar mensaje" },
   nav: { paddock: "Paddock", explore: "Explorar", create: "Publicar", notifications: "Notificaciones", profile: "Perfil", modalities: "Categorías", settings: "Ajustes", messages: "Mensajes" },
   landing: { eyebrow: "La red social del automovilismo", titleA: "El automovilismo", titleB: "nos une.", subtitle: "Tu paddock, tus categorías y tu comunidad en una experiencia premium.", join: "Unirse a VYRA", open: "Abrir VYRA", discover: "Descubrir", live: "Una comunidad en movimiento", features: "Creada para quienes viven las carreras", built: "Todo lo que impulsa tu pasión.", cta: "Tu lugar en el paddock comienza ahora." },

@@ -61,13 +61,21 @@ export function useStartConversation() {
 export function useSendMessage(id: string) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  return useMutation({ mutationFn: async (body: string) => {
+  return useMutation({ mutationFn: async (input: string | { body: string; postId: string }) => {
     if (!user) throw new Error("auth");
-    const { error } = await supabase.from("messages").insert({ conversation_id: id, sender_id: user.id, body: body.trim() });
+    const body = typeof input === "string" ? input.trim() : input.body.trim();
+    const { error } = await supabase.from("messages").insert({ conversation_id: id, sender_id: user.id, body, ...(typeof input !== "string" ? { shared_post_id: input.postId } : {}) });
     if (error) throw error;
   }, onSuccess: async () => {
     await qc.invalidateQueries({ queryKey: ["messages", id] });
     void qc.invalidateQueries({ queryKey: ["conversations"] });
+  } });
+}
+export function useCanSendMessage(id: string) {
+  return useQuery({ queryKey: ["can-send-message", id], queryFn: async () => {
+    const { data, error } = await supabase.rpc("can_send_message", { conv: id });
+    if (error) throw error;
+    return data;
   } });
 }
 export function useReadConversation(id: string) {

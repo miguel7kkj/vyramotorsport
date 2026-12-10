@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTheme, type Theme } from "@/lib/theme";
 import i18n, { type Lang } from "@/lib/i18n";
 import type { Profile } from "@/lib/types";
+import { completeSignOut } from "@/lib/sign-out";
 
 export type Preferences = { language: Lang; theme: Theme; glassEnabled: boolean; glassStrength: number };
 export function preferencesPayload(preferences: Partial<Preferences>) {
@@ -80,12 +81,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, [user]);
   const signOut = useCallback(async () => {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    setUser(null);
-    setProfile(null);
-    await router.navigate({ to: "/", replace: true });
+    await completeSignOut({
+      cancel: () => queryClient.cancelQueries(),
+      clear: () => queryClient.clear(),
+      endSession: () => supabase.auth.signOut(),
+      reset: () => { setUser(null); setProfile(null); },
+      navigate: () => router.navigate({ to: "/auth", replace: true }),
+    });
   }, [queryClient, router]);
 
   return <AuthContext.Provider value={{ user, profile, loading, refreshProfile, savePreferences, signOut }}>{children}</AuthContext.Provider>;

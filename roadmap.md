@@ -1,5 +1,13 @@
 # VYRA — conclusão
 
+## Solicitação atual — funcionalidades faltantes e saída
+- [ ] Sair da conta com confirmação, limpeza dos dados e retorno ao login.
+- [ ] Configurações reais de perfil, segurança, privacidade, notificações, bloqueios e Liquid Glass.
+- [ ] Denúncias persistentes e administração autorizada.
+- [ ] Mensagens atualizadas automaticamente, bloqueio e compartilhamento de posts.
+- [ ] Exclusão segura da própria conta.
+- [ ] Validar os fluxos conectados e registrar as limitações restantes.
+
 ## Correções atuais do Project monitoring
 - [x] Ligar o botão Publicar e o compositor ao mesmo estado, com publicação real.
 - [x] Abrir perfis de usuários reais e remover a quebra das páginas autenticadas.

@@ -8,6 +8,7 @@ import { tabRoutes } from "./nav-items";
 import { useUi } from "@/lib/ui-store";
 import { useAuth } from "@/lib/auth";
 import { useNotifications } from "@/lib/social";
+import { useCommunityRealtime } from "@/lib/community-realtime";
 
 /** Horizontal swipe between main tabs; ignores swipes starting on [data-no-swipe], inputs, media, or mostly-vertical gestures. */
 function useTabSwipe(username?: string | null) {
@@ -34,6 +35,7 @@ function useTabSwipe(username?: string | null) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  useCommunityRealtime();
   const { setCreateOpen } = useUi();
   const { profile } = useAuth();
   const unread = (useNotifications().data ?? []).filter((n) => !n.read).length;

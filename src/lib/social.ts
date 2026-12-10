@@ -66,7 +66,7 @@ export function useFeed(kind: FeedKind) {
     queryKey: feedKey(kind),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => fetchPage(kind, pageParam),
-    getNextPageParam: (last) => (last.length === PAGE_SIZE ? last[last.length - 1]!.createdAt : null),
+    getNextPageParam: (last) => (last.length === PAGE_SIZE ? last.at(-1)?.createdAt ?? null : null),
   });
 }
 
@@ -296,4 +296,11 @@ export function useUpdateProfile() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["profile"] }),
   });
+}
+export function usePostById(id: string) {
+  return useQuery({ queryKey: ["post", id], queryFn: async () => {
+    const { data, error } = await supabase.from("posts").select(POST_SELECT).eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data ? (await hydrate([data]))[0] ?? null : null;
+  } });
 }
