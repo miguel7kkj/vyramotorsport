@@ -365,6 +365,40 @@ export type Database = {
         }
         Relationships: []
       }
+      modality_members: {
+        Row: {
+          created_at: string
+          modality_slug: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          modality_slug: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          modality_slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modality_members_modality_slug_fkey"
+            columns: ["modality_slug"]
+            isOneToOne: false
+            referencedRelation: "modalities"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "modality_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           actor_id: string | null
@@ -580,6 +614,43 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "modalities"
             referencedColumns: ["slug"]
+          },
+        ]
+      }
+      profile_badges: {
+        Row: {
+          badge: string
+          created_at: string
+          granted_by: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge: string
+          created_at?: string
+          granted_by: string
+          user_id: string
+        }
+        Update: {
+          badge?: string
+          created_at?: string
+          granted_by?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_badges_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -815,6 +886,7 @@ export type Database = {
     }
     Functions: {
       auth_email_language: { Args: { _email: string }; Returns: string }
+      can_manage_badges: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_send_message: { Args: { conv: string }; Returns: boolean }
       can_view_author: { Args: { author: string }; Returns: boolean }
       has_role: {

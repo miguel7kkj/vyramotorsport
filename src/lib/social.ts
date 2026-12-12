@@ -1,16 +1,17 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Profile, SocialPost } from "@/lib/types";
+import { isProfileBadge, type Profile, type SocialPost } from "@/lib/types";
 import { relativeDate } from "@/lib/relative-date";
 
 /** Real social data layer (Phase 3): feed, posts, media, likes, saves, reposts, comments, follows. */
 export const PAGE_SIZE = 10;
 export const MEDIA_BUCKET = "post-media";
-const POST_SELECT = "id, body, modality_slug, created_at, likes_count, comments_count, reposts_count, views_count, author:profiles!posts_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified), post_media(id, path, kind, position)";
+const BADGE_SELECT = "badges:profile_badges(badge)";
+const POST_SELECT = `id, body, modality_slug, created_at, likes_count, comments_count, reposts_count, views_count, author:profiles!posts_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified, ${BADGE_SELECT}), post_media(id, path, kind, position)`;
 
-type ProfileRow = { id: string; username: string; display_name: string; bio: string; avatar_url: string | null; cover_url: string | null; favorite_modality: string | null; followers_count: number; following_count: number; is_private: boolean; is_verified: boolean };
+type ProfileRow = { id: string; username: string; display_name: string; bio: string; avatar_url: string | null; cover_url: string | null; favorite_modality: string | null; followers_count: number; following_count: number; is_private: boolean; is_verified: boolean; badges?: { badge: string }[] | null };
 export const hueFor = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-export const toProfile = (r: ProfileRow): Profile => ({ id: r.id, username: r.username, name: r.display_name, bio: r.bio, avatarUrl: r.avatar_url, coverUrl: r.cover_url, modality: r.favorite_modality, followers: r.followers_count, following: r.following_count, isPrivate: r.is_private, verified: r.is_verified, hue: hueFor(r.id) });
+export const toProfile = (r: ProfileRow): Profile => ({ id: r.id, username: r.username, name: r.display_name, bio: r.bio, avatarUrl: r.avatar_url, coverUrl: r.cover_url, modality: r.favorite_modality, followers: r.followers_count, following: r.following_count, isPrivate: r.is_private, verified: r.is_verified, badges: (r.badges ?? []).map((item) => item.badge).filter(isProfileBadge), hue: hueFor(r.id) });
 
 async function currentUserId() { const { data } = await supabase.auth.getSession(); return data.session?.user.id ?? null; }
 
@@ -148,7 +149,7 @@ export function useComments(postId: string, enabled: boolean) {
   return useQuery({
     queryKey: ["comments", postId], enabled,
     queryFn: async (): Promise<CommentItem[]> => {
-      const { data, error } = await supabase.from("comments").select("id, body, created_at, parent_id, author:profiles!comments_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified)").eq("post_id", postId).order("created_at").limit(200);
+      const { data, error } = await supabase.from("comments").select("id, body, created_at, parent_id, author:profiles!comments_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified, ${BADGE_SELECT})").eq("post_id", postId).order("created_at").limit(200);
       if (error) throw error;
       return (data ?? []).map((c: any) => ({ id: c.id, body: c.body, createdAt: c.created_at, parentId: c.parent_id, author: toProfile(c.author) }));
     },
@@ -171,7 +172,7 @@ export function useProfileByUsername(username: string) {
   return useQuery({
     queryKey: ["profile", username.toLowerCase()],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified").ilike("username", username).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select(`id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified, ${BADGE_SELECT}`).ilike("username", username).maybeSingle();
       if (error) throw error;
       return data ? toProfile(data) : null;
     },
@@ -239,7 +240,39 @@ export function useModalities() {
   });
 }
 
-const PROFILE_COLS = "id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified";
+export function useMyModalityMemberships() {
+  return useQuery({
+    queryKey: ["modality-memberships"],
+    queryFn: async (): Promise<string[]> => {
+      const uid = await currentUserId();
+      if (!uid) return [];
+      const { data, error } = await supabase.from("modality_members").select("modality_slug").eq("user_id", uid);
+      if (error) throw error;
+      return (data ?? []).map((row) => row.modality_slug);
+    },
+  });
+}
+
+export function useToggleModalityMembership() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ slug, on }: { slug: string; on: boolean }) => {
+      const uid = await currentUserId();
+      if (!uid) throw new Error("auth");
+      const table = supabase.from("modality_members");
+      const { error } = on
+        ? await table.insert({ modality_slug: slug, user_id: uid })
+        : await table.delete().eq("modality_slug", slug).eq("user_id", uid);
+      if (error && error.code !== "23505") throw error;
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ["modality-memberships"] });
+      void qc.invalidateQueries({ queryKey: ["modalities"] });
+    },
+  });
+}
+
+const PROFILE_COLS = `id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified, ${BADGE_SELECT}`;
 
 /** Real search across profiles, hashtags and post text. */
 export function useSearch(term: string) {

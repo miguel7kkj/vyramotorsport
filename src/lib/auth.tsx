@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme, type Theme } from "@/lib/theme";
 import i18n, { type Lang } from "@/lib/i18n";
-import type { Profile } from "@/lib/types";
+import { isProfileBadge, type Profile } from "@/lib/types";
 import { completeSignOut } from "@/lib/sign-out";
 import { validTheme } from "@/lib/appearance";
 
@@ -37,10 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (current: User | null) => {
     if (!current) { setProfile(null); return; }
     const [{ data: row }, { data: settings }] = await Promise.all([
-      supabase.from("profiles").select("id,username,display_name,bio,avatar_url,cover_url,favorite_modality,followers_count,following_count,is_private,is_verified").eq("id", current.id).maybeSingle(),
+      supabase.from("profiles").select("id,username,display_name,bio,avatar_url,cover_url,favorite_modality,followers_count,following_count,is_private,is_verified,badges:profile_badges(badge)").eq("id", current.id).maybeSingle(),
       supabase.from("settings").select("language,theme").eq("user_id", current.id).maybeSingle(),
     ]);
-    if (row) setProfile({ id: row.id, username: row.username, name: row.display_name, bio: row.bio, avatarUrl: row.avatar_url, coverUrl: row.cover_url, modality: row.favorite_modality, followers: row.followers_count, following: row.following_count, isPrivate: row.is_private, verified: row.is_verified, hue: 27 });
+    if (row) setProfile({ id: row.id, username: row.username, name: row.display_name, bio: row.bio, avatarUrl: row.avatar_url, coverUrl: row.cover_url, modality: row.favorite_modality, followers: row.followers_count, following: row.following_count, isPrivate: row.is_private, verified: row.is_verified, badges: row.badges.map((item) => item.badge).filter(isProfileBadge), hue: 27 });
     if (settings) {
       setTheme(validTheme(settings.theme));
       if (i18n.language !== settings.language) {

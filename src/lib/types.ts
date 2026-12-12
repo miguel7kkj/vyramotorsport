@@ -1,3 +1,7 @@
+export const PROFILE_BADGES = ["developer", "administration", "official", "owner"] as const;
+export type ProfileBadge = (typeof PROFILE_BADGES)[number];
+export const isProfileBadge = (value: string): value is ProfileBadge => (PROFILE_BADGES as readonly string[]).includes(value);
+
 export type Profile = {
   id: string;
   username: string;
@@ -11,6 +15,7 @@ export type Profile = {
   isPrivate: boolean;
   hue: number;
   verified: boolean;
+  badges: ProfileBadge[];
 };
 
 export type PostMedia = { id: string; url: string; kind: "image" | "video"; position: number };

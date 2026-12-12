@@ -38,6 +38,7 @@
   --color-like: var(--like);
   --color-success: var(--success);
   --color-series-red: #e10600;
+  --color-badge-gold: var(--badge-gold);
 }
 
 /* Light */
@@ -76,6 +77,7 @@
   --preview-amoled: oklch(0 0 0);
   --glass-blur: 24px;
   --glass-saturation: 1.6;
+  --badge-gold: oklch(0.78 0.16 82);
 }
 
 /* Dark graphite */
