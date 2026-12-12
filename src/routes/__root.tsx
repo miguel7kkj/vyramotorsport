@@ -24,7 +24,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
+    if (location.pathname.startsWith('/lovable/')) return;
     const lang = langFromCookie(readCookie());
     if (i18n.language !== lang) await i18n.changeLanguage(lang);
   },

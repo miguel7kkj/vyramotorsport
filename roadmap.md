@@ -6,7 +6,7 @@
 - [x] Suavizar transições e adicionar carregamento compartilhado com skeleton.
 - [x] Formatar sete dias como 1 sem / 1 w.
 - [x] Validar temas e navegação com uma conta real de teste: três temas persistem após recarregar, celular e desktop sem erros; 17 testes passaram.
-- [ ] E-mails de recuperação com remetente VYRA: aguarda configuração e verificação do domínio de envio.
+- [ ] E-mails de recuperação com remetente VYRA: modelos preparados para notify.vyramotorsport.com; aguarda publicação e verificação de DNS.
 
 ## Solicitação atual — correções e conclusão
 - [ ] F1 vermelha e F1 Brookhaven representada por F1B vermelho em todas as telas.

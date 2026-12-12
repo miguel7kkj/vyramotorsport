@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## VYRA Social architecture
+- Auth emails use the managed scaffold handler and shared email-safe brand styles; preserve all six action types and bypass app redirects for `/lovable/*` so delivery remains independent of sign-in.
 - Appearance validation and compact elapsed-date formatting live in pure helpers so preference and date rules can be tested independently.
 - Route pending states share PageSkeleton; authenticated content uses a reduced-motion-aware spring entrance without retaining stale route trees.
 - Liquid Glass primitives live in src/components/glass (glass/glass-strong utilities in styles.css); reuse them instead of ad-hoc blur styles.
