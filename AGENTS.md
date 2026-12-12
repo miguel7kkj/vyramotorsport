@@ -32,11 +32,12 @@ use the editor.
 ## VYRA Social architecture
 - Auth emails use the managed scaffold handler and shared email-safe brand styles; preserve all six action types and bypass app redirects for `/lovable/*` so delivery remains independent of sign-in.
 - Appearance validation and compact elapsed-date formatting live in pure helpers so preference and date rules can be tested independently.
-- Route pending states share PageSkeleton; authenticated content uses a reduced-motion-aware spring entrance without retaining stale route trees.
+- Route pending states share PageSkeleton with no minimum delay; page and tab changes avoid animated route containers so navigation stays immediate.
 - Liquid Glass primitives live in src/components/glass (glass/glass-strong utilities in styles.css); reuse them instead of ad-hoc blur styles.
 - Theme class (light/dark/amoled) is applied by a pre-paint script in __root to avoid flashes; language is stored in a `vyra-lang` cookie and awaited in root beforeLoad so SSR and hydration render the same language.
 - Phase 1 demo data lives only in src/data/demo.ts and src/lib/demo-store.tsx; replace with backend queries in later phases, don't spread mock data elsewhere.
 - Series badges are text-only until official logo files are provided; never invent official logos.
 - Private messaging uses the existing start_conversation RPC and user-scoped storage queries; conversation membership policies remain the authorization boundary.
 - Social interaction reads preserve owner access; other reads require visible profiles and, for likes/reposts, a visible non-hidden post, so blocks and privacy apply without breaking undo actions.
+- Post translations run only on user action through an authenticated server function that reads the post with the caller's RLS permissions; keep AI calls server-side and preserve mentions, hashtags and URLs.
 - Home-screen installation uses a root-scoped manifest and brand-derived PNG icons, launching the existing protected Paddock; do not add an app-shell service worker unless offline use is explicitly requested, to keep previews and private data uncached.

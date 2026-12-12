@@ -1,6 +1,6 @@
 import { memo, Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, MessageCircle, Repeat2, Share, Bookmark, MoreHorizontal, Flag, Trash2, Eye, Mail, UserX, Link as LinkIcon, BadgeCheck } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Share, Bookmark, MoreHorizontal, Flag, Trash2, Eye, Mail, UserX, Link as LinkIcon, BadgeCheck, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "./Avatar";
 import { ModalityBadge } from "./ModalityBadge";
@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { useBlock } from "@/lib/account";
 import { ReportDialog, SharePostDialog } from "./PostDialogs";
 import { GlassButton } from "@/components/glass/GlassButton";
+import { VideoPlayer } from "./VideoPlayer";
+import { translationLanguage, useTranslatePost } from "@/lib/translation";
 
 /** Renders #hashtags and @mentions as links. Text is rendered as React text nodes (no HTML injection). */
 export function RichText({ text }: { text: string }) {
@@ -36,12 +38,13 @@ function Action({ icon: Icon, label, count, active, onClick, activeClass }: { ic
 }
 
 function Media({ post }: { post: SocialPost }) {
+  const { t } = useTranslation();
   if (!post.media.length) return null;
   const many = post.media.length > 1;
   return (
     <div className={cn("mt-3 grid gap-1 overflow-hidden rounded-2xl border border-border bg-muted", many && "grid-cols-2")} data-no-swipe>
       {post.media.map((m) => m.kind === "video"
-        ? <video key={m.id} src={m.url} controls playsInline preload="metadata" aria-label={post.text || "Vídeo"} className={cn("w-full bg-muted object-contain", many ? "aspect-square" : "max-h-[70vh]")} />
+        ? <VideoPlayer key={m.id} src={m.url} label={post.text || t("player.video")} compact={many} />
         : <img key={m.id} src={m.url} alt="" loading="lazy" decoding="async" className={cn("w-full object-cover", many ? "aspect-square" : "max-h-[70vh]")} />)}
     </div>
   );
@@ -56,6 +59,9 @@ export const PostCard = memo(function PostCard({ post }: { post: SocialPost }) {
   const [reportOpen, setReportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const block = useBlock();
+  const translation = useTranslatePost();
+  const [translated, setTranslated] = useState<{ text: string; language: string } | null>(null);
+  const [showOriginal, setShowOriginal] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const u = post.author;
   const mine = user?.id === u.id;
@@ -76,11 +82,14 @@ export const PostCard = memo(function PostCard({ post }: { post: SocialPost }) {
           <div className="flex items-center gap-1.5 text-sm text-muted-foreground"><span className="truncate">@{u.username}</span>·<time dateTime={post.createdAt}>{timeAgo(post.createdAt, i18n.language)}</time>{post.modality && <ModalityBadge slug={post.modality} />}</div>
         </div>
         <GlassDropdown trigger={<button aria-label={t("post.more")} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-accent"><MoreHorizontal className="size-5" /></button>}
-          items={mine
-            ? [{ label: t("post.delete"), icon: Trash2, destructive: true, onSelect: () => del.mutate(post.id, { onSuccess: () => glassToast(t("post.deleted")), onError: fail }) }]
-            : [{ label: t("post.report"), icon: Flag, destructive: true, onSelect: () => setReportOpen(true) }, { label: t("accountUi.block"), icon: UserX, destructive: true, onSelect: () => { if (window.confirm(t("accountUi.block"))) block.mutate({ target: u.id, blocked: true }, { onSuccess: () => glassToast(t("accountUi.blocked")), onError: fail }); } }]} />
+          items={[
+            ...(post.text ? [{ label: translation.isPending ? t("post.translating") : t("post.translate"), icon: Languages, onSelect: () => { if (!translation.isPending) translation.mutate({ postId: post.id, language: translationLanguage(i18n.language) }, { onSuccess: (result) => { setTranslated(result); setShowOriginal(false); }, onError: () => glassToast(t("post.translationFailed")) }); } }] : []),
+            ...(mine
+              ? [{ label: t("post.delete"), icon: Trash2, destructive: true, onSelect: () => del.mutate(post.id, { onSuccess: () => glassToast(t("post.deleted")), onError: fail }) }]
+              : [{ label: t("post.report"), icon: Flag, destructive: true, onSelect: () => setReportOpen(true) }, { label: t("accountUi.block"), icon: UserX, destructive: true, onSelect: () => { if (window.confirm(t("accountUi.block"))) block.mutate({ target: u.id, blocked: true }, { onSuccess: () => glassToast(t("accountUi.blocked")), onError: fail }); } }]),
+          ]} />
       </header>
-      {post.text && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed"><RichText text={post.text} /></p>}
+      {post.text && <div className="mt-3"><p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed"><RichText text={translated && !showOriginal ? translated.text : post.text} /></p>{translated && <button type="button" className="mt-2 text-xs font-medium text-primary hover:underline" onClick={() => setShowOriginal(!showOriginal)}>{showOriginal ? t("post.viewTranslation") : t("post.original")}</button>}</div>}
       <Media post={post} />
       <footer className="mt-2 -ml-2 flex items-center justify-between">
         <button onClick={() => like.mutate({ post, on: !post.liked }, { onError: fail })} aria-label={t("post.like")} aria-pressed={post.liked} className={cn("flex h-9 items-center gap-1.5 rounded-full px-2 text-sm transition-colors", post.liked ? "text-like" : "text-muted-foreground hover:text-like")}>
