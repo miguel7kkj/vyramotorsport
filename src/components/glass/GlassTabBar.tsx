@@ -1,5 +1,4 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { navItems, activeKey } from "@/components/vyra/nav-items";
 import { cn } from "@/lib/utils";
@@ -18,7 +17,7 @@ export function GlassTabBar({ onCreate, unread }: { onCreate: () => void; unread
           const isActive = active === it.key;
           const inner = (
             <>
-              {isActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[1.4rem] bg-accent" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+              {isActive && <span className="absolute inset-0 rounded-[1.4rem] bg-accent" />}
               <span className="relative">
                 <Icon className={cn("size-[22px]", it.key === "create" && "size-7 text-primary")} strokeWidth={isActive ? 2.4 : 1.8} />
                 {it.key === "notifications" && unread > 0 && <span className="absolute -right-1.5 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread}</span>}

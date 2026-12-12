@@ -6,11 +6,11 @@ import { relativeDate } from "@/lib/relative-date";
 /** Real social data layer (Phase 3): feed, posts, media, likes, saves, reposts, comments, follows. */
 export const PAGE_SIZE = 10;
 export const MEDIA_BUCKET = "post-media";
-const POST_SELECT = "id, body, modality_slug, created_at, likes_count, comments_count, reposts_count, views_count, author:profiles!posts_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private), post_media(id, path, kind, position)";
+const POST_SELECT = "id, body, modality_slug, created_at, likes_count, comments_count, reposts_count, views_count, author:profiles!posts_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified), post_media(id, path, kind, position)";
 
-type ProfileRow = { id: string; username: string; display_name: string; bio: string; avatar_url: string | null; cover_url: string | null; favorite_modality: string | null; followers_count: number; following_count: number; is_private: boolean };
+type ProfileRow = { id: string; username: string; display_name: string; bio: string; avatar_url: string | null; cover_url: string | null; favorite_modality: string | null; followers_count: number; following_count: number; is_private: boolean; is_verified: boolean };
 export const hueFor = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-export const toProfile = (r: ProfileRow): Profile => ({ id: r.id, username: r.username, name: r.display_name, bio: r.bio, avatarUrl: r.avatar_url, coverUrl: r.cover_url, modality: r.favorite_modality, followers: r.followers_count, following: r.following_count, isPrivate: r.is_private, hue: hueFor(r.id) });
+export const toProfile = (r: ProfileRow): Profile => ({ id: r.id, username: r.username, name: r.display_name, bio: r.bio, avatarUrl: r.avatar_url, coverUrl: r.cover_url, modality: r.favorite_modality, followers: r.followers_count, following: r.following_count, isPrivate: r.is_private, verified: r.is_verified, hue: hueFor(r.id) });
 
 async function currentUserId() { const { data } = await supabase.auth.getSession(); return data.session?.user.id ?? null; }
 
@@ -148,7 +148,7 @@ export function useComments(postId: string, enabled: boolean) {
   return useQuery({
     queryKey: ["comments", postId], enabled,
     queryFn: async (): Promise<CommentItem[]> => {
-      const { data, error } = await supabase.from("comments").select("id, body, created_at, parent_id, author:profiles!comments_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private)").eq("post_id", postId).order("created_at").limit(200);
+      const { data, error } = await supabase.from("comments").select("id, body, created_at, parent_id, author:profiles!comments_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified)").eq("post_id", postId).order("created_at").limit(200);
       if (error) throw error;
       return (data ?? []).map((c: any) => ({ id: c.id, body: c.body, createdAt: c.created_at, parentId: c.parent_id, author: toProfile(c.author) }));
     },
@@ -171,7 +171,7 @@ export function useProfileByUsername(username: string) {
   return useQuery({
     queryKey: ["profile", username.toLowerCase()],
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private").ilike("username", username).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified").ilike("username", username).maybeSingle();
       if (error) throw error;
       return data ? toProfile(data) : null;
     },
@@ -203,6 +203,25 @@ export function useFollow() {
   });
 }
 
+export function useFollowList(userId: string | undefined, kind: "followers" | "following", enabled: boolean) {
+  return useQuery({
+    queryKey: ["follow-list", userId, kind], enabled: enabled && !!userId,
+    queryFn: async (): Promise<Profile[]> => {
+      if (!userId) return [];
+      const column = kind === "followers" ? "following_id" : "follower_id";
+      const related = kind === "followers" ? "follower_id" : "following_id";
+      const { data: relations, error } = await supabase.from("follows").select(`${related},created_at`).eq(column, userId).order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      const ids = ((relations ?? []) as unknown as Record<string, string>[]).map((row) => row[related]).filter((id): id is string => !!id);
+      if (!ids.length) return [];
+      const { data, error: profilesError } = await supabase.from("profiles").select(PROFILE_COLS).in("id", ids);
+      if (profilesError) throw profilesError;
+      const people = new Map((data ?? []).map((profile) => [profile.id, toProfile(profile)]));
+      return ids.map((id) => people.get(id)).filter((profile): profile is Profile => !!profile);
+    },
+  });
+}
+
 export const compact = (n: number) => Intl.NumberFormat(undefined, { notation: "compact" }).format(n);
 export function timeAgo(iso: string, lang: string) {
   return relativeDate(iso, lang);
@@ -220,7 +239,7 @@ export function useModalities() {
   });
 }
 
-const PROFILE_COLS = "id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private";
+const PROFILE_COLS = "id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified";
 
 /** Real search across profiles, hashtags and post text. */
 export function useSearch(term: string) {

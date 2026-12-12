@@ -1,44 +1,13 @@
-import { emailBrand } from './brand'
 import * as React from 'react'
+import { Body, Container, Head, Heading, Html, Preview, Text } from '@react-email/components'
+import { emailBrand, emailDarkModeCss } from './brand'
+import { emailCopy, type EmailLanguage } from './copy'
 
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from '@react-email/components'
-
-interface ReauthenticationEmailProps {
-  token: string
+interface ReauthenticationEmailProps { token: string; language?: EmailLanguage }
+export const ReauthenticationEmail = ({ token, language = 'pt-BR' }: ReauthenticationEmailProps) => {
+  const copy = emailCopy(language).reauthentication
+  return <Html lang={language} dir="ltr"><Head><style>{emailDarkModeCss}</style></Head><Preview>{copy.preview}</Preview><Body style={emailBrand.main}><Container style={emailBrand.container}>
+    <Text style={emailBrand.wordmark}>VYRA</Text><Heading style={emailBrand.h1}>{copy.title}</Heading><Text style={emailBrand.text}>{copy.text}</Text><Text style={emailBrand.code}>{token}</Text><Text style={emailBrand.footer}>{copy.footer}</Text>
+  </Container></Body></Html>
 }
-
-export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>Your verification code</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={emailBrand.wordmark}>VYRA</Text>
-        <Heading style={h1}>Confirm reauthentication</Heading>
-        <Text style={text}>Use the code below to confirm your identity:</Text>
-        <Text style={codeStyle}>{token}</Text>
-        <Text style={footer}>
-          This code will expire shortly. If you didn't request this, you can
-          safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
-
 export default ReauthenticationEmail
-
-const main = emailBrand.main
-const container = emailBrand.container
-const h1 = emailBrand.h1
-const text = emailBrand.text
-const footer = emailBrand.footer
-const codeStyle = emailBrand.code

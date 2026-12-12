@@ -10,7 +10,7 @@ export type Profile = {
   following: number;
   isPrivate: boolean;
   hue: number;
-  verified?: boolean;
+  verified: boolean;
 };
 
 export type PostMedia = { id: string; url: string; kind: "image" | "video"; position: number };

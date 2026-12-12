@@ -1,6 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { motion, useReducedMotion } from "motion/react";
 import { GlassTabBar } from "@/components/glass/GlassTabBar";
 import { GlassNavigation } from "@/components/glass/GlassNavigation";
 import { CreatePostSheet } from "./CreatePostSheet";
@@ -39,8 +38,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { setCreateOpen } = useUi();
   const { profile } = useAuth();
   const unread = (useNotifications().data ?? []).filter((n) => !n.read).length;
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  const reduce = useReducedMotion();
   useTabSwipe(profile?.username);
   return (
     <div className="ambient min-h-dvh">
@@ -48,9 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <GlassNavigation onCreate={() => setCreateOpen(true)} unread={unread} />
         <main className="min-w-0 flex-1 pb-28 md:pb-10">
           <div className="mx-auto max-w-2xl">
-            <motion.div key={path} initial={reduce ? false : { opacity: 0.7, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 280, damping: 30 }}>
-              {children}
-            </motion.div>
+            {children}
           </div>
         </main>
       </div>

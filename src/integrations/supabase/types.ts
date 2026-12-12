@@ -596,6 +596,7 @@ export type Database = {
           id: string
           is_private: boolean
           is_suspended: boolean
+          is_verified: boolean
           updated_at: string
           username: string
         }
@@ -612,6 +613,7 @@ export type Database = {
           id: string
           is_private?: boolean
           is_suspended?: boolean
+          is_verified?: boolean
           updated_at?: string
           username: string
         }
@@ -627,6 +629,7 @@ export type Database = {
           id?: string
           is_private?: boolean
           is_suspended?: boolean
+          is_verified?: boolean
           updated_at?: string
           username?: string
         }
@@ -811,6 +814,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auth_email_language: { Args: { _email: string }; Returns: string }
       can_send_message: { Args: { conv: string }; Returns: boolean }
       can_view_author: { Args: { author: string }; Returns: boolean }
       has_role: {

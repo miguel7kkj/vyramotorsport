@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "motion/react";
 import { Bell, Settings, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/vyra/AppShell";
@@ -36,7 +35,7 @@ function Paddock() {
         <div className="mt-1 flex rounded-full bg-muted/60 p-1" role="tablist">
           {(["forYou", "following"] as const).map((k) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); }} className={cn("relative h-9 flex-1 rounded-full text-sm font-medium transition-colors", tab === k ? "text-foreground" : "text-muted-foreground")}>
-              {tab === k && <motion.span layoutId="feed-tab" className="absolute inset-0 rounded-full bg-card shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+              {tab === k && <span className="absolute inset-0 rounded-full bg-card shadow-sm" />}
               <span className="relative">{t(`feed.${k}`)}</span>
             </button>
           ))}

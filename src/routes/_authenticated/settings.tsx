@@ -12,7 +12,8 @@ import { setLang, LANGS, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { AccountControls, type AccountPanel } from "@/components/vyra/AccountControls";
-import { useStaff } from "@/lib/account";
+import { useAdmin, useStaff } from "@/lib/account";
+import { APP_VERSION } from "@/lib/version";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [
@@ -47,6 +48,7 @@ function SettingsPage() {
   const [about, setAbout] = useState(false);
   const [panel, setPanel] = useState<AccountPanel | null>(null);
   const staff = useStaff();
+  const admin = useAdmin();
   const saveFailed = () => glassToast(t("settings.saveError"));
   const changeTheme = (next: Theme) => { setTheme(next); void savePreferences({ theme: next }).catch(saveFailed); };
   const changeLang = (next: Lang) => { setLang(next); void savePreferences({ language: next }).catch(saveFailed); };
@@ -81,6 +83,7 @@ function SettingsPage() {
           <Row icon={Bell} label={t("settings.notifications")} onClick={() => setPanel("notifications")} />
           <Row icon={UserX} label={t("settings.blocked")} onClick={() => setPanel("blocked")} />
           {staff.data && <Link to="/moderation" className="flex items-center gap-3 px-4 py-3.5 text-sm"><Shield className="size-4" />{t("accountUi.moderation")}</Link>}
+          {admin.data && <Link to="/adminpanel" className="flex items-center gap-3 px-4 py-3.5 text-sm"><Shield className="size-4 text-primary" />{t("accountUi.adminPanel")}</Link>}
         </section>
         <section className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">
           <Row icon={Info} label={t("settings.about")} onClick={() => setAbout(true)} />
@@ -90,7 +93,7 @@ function SettingsPage() {
       </div>
       <GlassModal open={about} onOpenChange={setAbout} title={t("settings.about")}>
         <VyraLogo className="text-3xl" />
-        <p className="mt-3 text-sm text-muted-foreground">{t("accountUi.about")}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("accountUi.about")}</p><p className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">{APP_VERSION}</p>
       </GlassModal>
       <AccountControls panel={panel} onClose={() => setPanel(null)} />
     </>

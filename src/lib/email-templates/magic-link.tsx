@@ -1,56 +1,14 @@
-import { emailBrand, emailDarkModeCss } from './brand'
 import * as React from 'react'
+import { Body, Button, Container, Head, Heading, Html, Preview, Text } from '@react-email/components'
+import { emailBrand, emailDarkModeCss } from './brand'
+import { emailCopy, type EmailLanguage } from './copy'
 
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from '@react-email/components'
-
-interface MagicLinkEmailProps {
-  siteName: string
-  confirmationUrl: string
+interface MagicLinkEmailProps { siteName: string; confirmationUrl: string; language?: EmailLanguage }
+export const MagicLinkEmail = ({ confirmationUrl, language = 'pt-BR' }: MagicLinkEmailProps) => {
+  const copy = emailCopy(language).magiclink
+  return <Html lang={language} dir="ltr"><Head><style>{emailDarkModeCss}</style></Head><Preview>{copy.preview}</Preview><Body style={emailBrand.main}><Container style={emailBrand.container}>
+    <Text style={emailBrand.wordmark}>VYRA</Text><Heading style={emailBrand.h1}>{copy.title}</Heading><Text style={emailBrand.text}>{copy.text}</Text>
+    <Button className="dm-btn" style={emailBrand.button} href={confirmationUrl}>{copy.action}</Button><Text style={emailBrand.footer}>{copy.footer}</Text>
+  </Container></Body></Html>
 }
-
-export const MagicLinkEmail = ({
-  siteName,
-  confirmationUrl,
-}: MagicLinkEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head>
-      <style>{darkModeCss}</style>
-    </Head>
-    <Preview>Your login link for {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={emailBrand.wordmark}>VYRA</Text>
-        <Heading style={h1}>Your login link</Heading>
-        <Text style={text}>
-          Click the button below to log in to {siteName}. This link will expire
-          shortly.
-        </Text>
-        <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Log In
-        </Button>
-        <Text style={footer}>
-          If you didn't request this link, you can safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
-
 export default MagicLinkEmail
-
-const main = emailBrand.main
-const container = emailBrand.container
-const h1 = emailBrand.h1
-const text = emailBrand.text
-const footer = emailBrand.footer
-const button = emailBrand.button
-const darkModeCss = emailDarkModeCss

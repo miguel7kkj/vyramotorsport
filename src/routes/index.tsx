@@ -6,6 +6,7 @@ import { VyraLogo } from "@/components/vyra/VyraLogo";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { useAuth } from "@/lib/auth";
+import { APP_VERSION } from "@/lib/version";
 import hero from "@/assets/cover-paddock.jpg";
 import f1 from "@/assets/post-f1-night.jpg";
 import endurance from "@/assets/post-endurance.jpg";
@@ -54,6 +55,6 @@ function LandingPage() {
     </section>
     <section id="experience" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><motion.div {...enter} className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-[.18em] text-primary">{t("landing.features")}</p><h2 className="mt-3 font-display text-4xl font-black italic tracking-tight sm:text-5xl">{t("landing.built")}</h2></motion.div><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map((feature, index) => <motion.article key={feature.title} {...enter} transition={{ delay: index * .06, type: "spring", stiffness: 90, damping: 20 }} className="glass glass-sheen rounded-[2rem] p-6"><feature.icon className="size-6 text-primary" /><h3 className="mt-8 text-lg font-bold">{feature.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.text}</p></motion.article>)}</div></section>
     <section className="mx-auto max-w-7xl px-5 pb-20 lg:px-8"><GlassSurface className="relative overflow-hidden p-8 text-center sm:p-14" borderRadius={36}><p className="text-sm font-bold uppercase tracking-widest text-primary">VYRA Social</p><h2 className="mx-auto mt-3 max-w-2xl font-display text-4xl font-black italic tracking-tight sm:text-5xl">{t("landing.cta")}</h2><Link to={user ? "/paddock" : "/auth"} className="mt-7 inline-block"><GlassButton variant="primary" size="lg">{user ? t("landing.open") : t("landing.join")}<ArrowRight className="size-5" /></GlassButton></Link></GlassSurface></section>
-    <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><VyraLogo /><div className="flex gap-5"><Link to="/privacy" className="hover:text-foreground">{t("legal.privacy")}</Link><Link to="/terms" className="hover:text-foreground">{t("legal.terms")}</Link></div><span>© 2026 VYRA</span></div></footer>
+    <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><VyraLogo /><div className="flex gap-5"><Link to="/privacy" className="hover:text-foreground">{t("legal.privacy")}</Link><Link to="/terms" className="hover:text-foreground">{t("legal.terms")}</Link></div><span>© 2026 VYRA · {APP_VERSION}</span></div></footer>
   </main>;
 }

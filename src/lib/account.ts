@@ -47,6 +47,15 @@ export function useReport() {
     if (error) throw error;
   } });
 }
+export function useAdmin() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: ["admin", user?.id], enabled: !!user, queryFn: async () => {
+    if (!user) return false;
+    const { data, error } = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
+    if (error) throw error;
+    return data;
+  } });
+}
 export function useStaff() {
   const { user } = useAuth();
   return useQuery({ queryKey: ["staff", user?.id], enabled: !!user, queryFn: async () => {

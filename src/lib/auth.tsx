@@ -37,10 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (current: User | null) => {
     if (!current) { setProfile(null); return; }
     const [{ data: row }, { data: settings }] = await Promise.all([
-      supabase.from("profiles").select("id,username,display_name,bio,avatar_url,cover_url,favorite_modality,followers_count,following_count,is_private").eq("id", current.id).maybeSingle(),
+      supabase.from("profiles").select("id,username,display_name,bio,avatar_url,cover_url,favorite_modality,followers_count,following_count,is_private,is_verified").eq("id", current.id).maybeSingle(),
       supabase.from("settings").select("language,theme").eq("user_id", current.id).maybeSingle(),
     ]);
-    if (row) setProfile({ id: row.id, username: row.username, name: row.display_name, bio: row.bio, avatarUrl: row.avatar_url, coverUrl: row.cover_url, modality: row.favorite_modality, followers: row.followers_count, following: row.following_count, isPrivate: row.is_private, hue: 27 });
+    if (row) setProfile({ id: row.id, username: row.username, name: row.display_name, bio: row.bio, avatarUrl: row.avatar_url, coverUrl: row.cover_url, modality: row.favorite_modality, followers: row.followers_count, following: row.following_count, isPrivate: row.is_private, verified: row.is_verified, hue: 27 });
     if (settings) {
       setTheme(validTheme(settings.theme));
       if (i18n.language !== settings.language) {

@@ -1,5 +1,14 @@
 # VYRA — conclusão
 
+## Versão 0.1.1 BETA
+- [x] Remover login e identidade Lovable; manter Google e retornos na VYRA, inclusive bloqueando destinos externos.
+- [x] Verificar VYRA e DNC e liberar /adminpanel somente para essas administradoras; concessão/remoção testada com conta temporária e acesso revogado.
+- [x] Exibir seguidores e seguindo, com perfis acessíveis e regras de visibilidade preservadas.
+- [x] Permitir envio e troca de avatar e banner com armazenamento privado; persistência e imagens assinadas validadas.
+- [x] Remover espera forçada e efeitos de transição entre páginas; simplificar animações de navegação, cartões e modais.
+- [x] Melhorar e traduzir os seis e-mails pelo idioma da conta, sem [Test] ou links Lovable; domínio ativo.
+- [ ] Publicar a versão 0.1.1 BETA após a última validação; 24 testes e fluxos conectados verificados.
+
 ## Ajustes de tema e recuperação de conta
 - [x] Diferenciar as prévias Claro, Escuro e AMOLED, mantendo o tema da conta.
 - [x] Fixar Liquid Glass no médio e remover os controles de configuração.

@@ -36,6 +36,20 @@
       "when": 1796917175739,
       "tag": "0004_complete_account_and_community_controls",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797099351070,
+      "tag": "0005_verified_accounts_and_vyra_admins",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797099654194,
+      "tag": "0006_auth_email_account_language",
+      "breakpoints": true
     }
   ]
 }

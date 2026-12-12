@@ -1,5 +1,4 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { motion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { Flag, Settings, Feather, Mail, LogOut } from "lucide-react";
 import { useState } from "react";
@@ -34,7 +33,7 @@ export function GlassNavigation({ onCreate, unread }: { onCreate: () => void; un
           const Icon = it.icon; const on = active === it.key;
           return (
             <Link key={it.key} to={it.to as "/u/$username"} params={{ username: profile?.username ?? "" }} className={cn("relative flex h-12 items-center gap-3 rounded-2xl px-3 text-[15px] transition-colors", on ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
-              {on && <motion.span layoutId="side-pill" className="absolute inset-0 rounded-2xl bg-accent" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+              {on && <span className="absolute inset-0 rounded-2xl bg-accent" />}
               <span className="relative"><Icon className="size-[22px]" />
                 {it.key === "notifications" && unread > 0 && <span className="absolute -right-1.5 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{unread}</span>}
               </span>

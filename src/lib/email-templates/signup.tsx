@@ -1,72 +1,16 @@
-import { emailBrand, emailDarkModeCss } from './brand'
 import * as React from 'react'
+import { Body, Button, Container, Head, Heading, Html, Link, Preview, Text } from '@react-email/components'
+import { emailBrand, emailDarkModeCss } from './brand'
+import { emailCopy, type EmailLanguage } from './copy'
 
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from '@react-email/components'
-
-interface SignupEmailProps {
-  siteName: string
-  siteUrl: string
-  recipient: string
-  confirmationUrl: string
+interface SignupEmailProps { siteName: string; siteUrl: string; recipient: string; confirmationUrl: string; language?: EmailLanguage }
+export const SignupEmail = ({ siteName, siteUrl, recipient, confirmationUrl, language = 'pt-BR' }: SignupEmailProps) => {
+  const copy = emailCopy(language).signup
+  return <Html lang={language} dir="ltr"><Head><style>{emailDarkModeCss}</style></Head><Preview>{copy.preview}</Preview><Body style={emailBrand.main}><Container style={emailBrand.container}>
+    <Text style={emailBrand.wordmark}>VYRA</Text><Heading style={emailBrand.h1}>{copy.title}</Heading>
+    <Text style={emailBrand.text}>{copy.text} <Link href={`mailto:${recipient}`} style={emailBrand.link}>{recipient}</Link></Text>
+    <Button className="dm-btn" style={emailBrand.button} href={confirmationUrl}>{copy.action}</Button>
+    <Text style={emailBrand.footer}>{copy.footer} <Link href={siteUrl} style={emailBrand.link}>{siteName}</Link></Text>
+  </Container></Body></Html>
 }
-
-export const SignupEmail = ({
-  siteName,
-  siteUrl,
-  recipient,
-  confirmationUrl,
-}: SignupEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head>
-      <style>{darkModeCss}</style>
-    </Head>
-    <Preview>Confirm your email for {siteName}</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Text style={emailBrand.wordmark}>VYRA</Text>
-        <Heading style={h1}>Confirm your email</Heading>
-        <Text style={text}>
-          Thanks for signing up for{' '}
-          <Link href={siteUrl} style={link}>
-            <strong>{siteName}</strong>
-          </Link>
-          !
-        </Text>
-        <Text style={text}>
-          Please confirm your email address (
-          <Link href={`mailto:${recipient}`} style={link}>
-            {recipient}
-          </Link>
-          ) by clicking the button below:
-        </Text>
-        <Button className="dm-btn" style={button} href={confirmationUrl}>
-          Verify Email
-        </Button>
-        <Text style={footer}>
-          If you didn't create an account, you can safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
-
 export default SignupEmail
-
-const main = emailBrand.main
-const container = emailBrand.container
-const h1 = emailBrand.h1
-const text = emailBrand.text
-const footer = emailBrand.footer
-const button = emailBrand.button
-const link = emailBrand.link
-const darkModeCss = emailDarkModeCss

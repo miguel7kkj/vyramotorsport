@@ -2,6 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+async function requireAdmin(context: { supabase: any; userId: string }) {
+  const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (role.error || role.data !== true) throw new Error("Acesso não autorizado.");
+}
+
 export const deleteOwnAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator(z.object({ confirmation: z.literal("VYRA") }))
   .handler(async ({ context }) => {
@@ -68,5 +73,28 @@ export const moderateReport = createServerFn({ method: "POST" }).middleware([req
     }
     const result = await context.supabase.from("reports").update({ status: data.action === "dismiss" ? "dismissed" : "resolved", resolution_note: data.note, reviewed_at: new Date().toISOString() }).eq("id", data.id);
     if (result.error) throw result.error;
+    return { saved: true };
+  });
+
+export const listAdminProfiles = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ query: z.string().trim().max(60), page: z.number().int().min(0).max(10000) }))
+  .handler(async ({ context, data }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const term = data.query.replace(/[%_,()]/g, "").slice(0, 60);
+    let query = supabaseAdmin.from("profiles").select("id,username,display_name,avatar_url,is_verified,created_at").order("created_at", { ascending: false }).range(data.page * 30, data.page * 30 + 29);
+    if (term) query = query.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
+    const { data: rows, error } = await query;
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+export const setProfileVerified = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ userId: z.string().uuid(), verified: z.boolean() }))
+  .handler(async ({ context, data }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("profiles").update({ is_verified: data.verified }).eq("id", data.userId);
+    if (error) throw error;
     return { saved: true };
   });
