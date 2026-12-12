@@ -1,5 +1,11 @@
 # VYRA — conclusão
 
+## Solicitação atual — correções e conclusão
+- [ ] F1 vermelha e F1 Brookhaven representada por F1B vermelho em todas as telas.
+- [ ] Tradução real de publicações e melhorias no player de vídeo.
+- [ ] Corrigir bugs encontrados e validar saída, configurações, denúncias e mensagens.
+- [ ] Revisar as fases restantes e registrar apenas impedimentos reais.
+
 ## Solicitação atual — funcionalidades faltantes e saída
 - [ ] Sair da conta com confirmação, limpeza dos dados e retorno ao login.
 - [ ] Configurações reais de perfil, segurança, privacidade, notificações, bloqueios e Liquid Glass.

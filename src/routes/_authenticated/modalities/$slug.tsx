@@ -6,6 +6,7 @@ import { FeedList } from "@/components/vyra/FeedList";
 import { GlassButton } from "@/components/glass/GlassButton";
 import { glassToast } from "@/components/glass/GlassToast";
 import { useModalities } from "@/lib/social";
+import { ModalityMark } from "@/components/vyra/ModalityBadge";
 
 const compact = (n: number) => new Intl.NumberFormat(undefined, { notation: "compact" }).format(n);
 
@@ -30,7 +31,7 @@ function ModalityPage() {
       <div className="px-4">
         <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-5">
           <div className="absolute -right-10 -top-10 size-40 rounded-full opacity-25 blur-3xl" style={{ background: `oklch(0.62 0.2 ${m.hue})` }} />
-          {m.logoPath ? <img src={m.logoPath} alt={m.name} className="relative h-14 w-auto object-contain" /> : <div className="relative text-4xl font-black italic" style={{ color: `oklch(0.62 0.17 ${m.hue})` }}>{m.short}</div>}
+          <ModalityMark m={m} className="relative h-14 text-4xl" />
           <p className="relative mt-2 text-sm text-muted-foreground">{m.topic}</p>
           <div className="relative mt-2 flex items-center justify-between"><span className="flex items-center gap-1.5 text-sm text-muted-foreground"><Users className="size-4" />{compact(m.members)} {t("mod.members")}</span><GlassButton variant="primary" size="sm" onClick={() => glassToast(t("settings.soon"))}>{t("mod.join")}</GlassButton></div>
         </div>

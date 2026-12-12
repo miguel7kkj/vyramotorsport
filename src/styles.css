@@ -37,6 +37,7 @@
   --color-glass-border: var(--glass-border);
   --color-like: var(--like);
   --color-success: var(--success);
+  --color-series-red: #e10600;
 }
 
 /* Light */
