@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { GlassTabBar } from "@/components/glass/GlassTabBar";
 import { GlassNavigation } from "@/components/glass/GlassNavigation";
 import { CreatePostSheet } from "./CreatePostSheet";
@@ -48,10 +48,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <GlassNavigation onCreate={() => setCreateOpen(true)} unread={unread} />
         <main className="min-w-0 flex-1 pb-28 md:pb-10">
           <div className="mx-auto max-w-2xl">
-            {/* CSS keyed animation: content stays visible in server HTML before hydration. */}
-            <div key={path} className={reduce ? undefined : "animate-in fade-in slide-in-from-bottom-2 duration-300"}>
+            <motion.div key={path} initial={reduce ? false : { opacity: 0.7, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 280, damping: 30 }}>
               {children}
-            </div>
+            </motion.div>
           </div>
         </main>
       </div>

@@ -21,7 +21,7 @@ const pt = {
   profile: { followers: "seguidores", following: "seguindo", posts: "Publicações", media: "Mídia", edit: "Editar perfil", follow: "Seguir", favorite: "Modalidade favorita" },
   mod: { title: "Modalidades", subtitle: "Comunidades por categoria", members: "membros", join: "Participar", communities: "Comunidades", view: "Visualizar", grid: "Grade", list: "Lista", byMembers: "Mais membros", byName: "Nome (A–Z)" },
   settings: { title: "Configurações", account: "Conta e perfil", security: "Segurança", privacy: "Privacidade", notifications: "Notificações", appearance: "Aparência", language: "Idioma", blocked: "Usuários bloqueados", delete: "Excluir conta", about: "Sobre a VYRA", theme: { light: "Claro", dark: "Escuro", amoled: "AMOLED" }, saveError: "Não foi possível salvar a preferência na sua conta.", soon: "Disponível nas próximas fases", aboutText: "VYRA Social é a rede premium do automobilismo. Versão de pré-visualização 0.1." },
-  common: { close: "Fechar", back: "Voltar", now: "agora", retry: "Tentar novamente" },
+  common: { close: "Fechar", back: "Voltar", now: "agora", retry: "Tentar novamente", loading: "Carregando" },
 };
 type Dict = typeof pt;
 const en: Dict = {
@@ -40,7 +40,7 @@ const en: Dict = {
   profile: { followers: "followers", following: "following", posts: "Posts", media: "Media", edit: "Edit profile", follow: "Follow", favorite: "Favorite series" },
   mod: { title: "Series", subtitle: "Communities by category", members: "members", join: "Join", communities: "Communities", view: "View", grid: "Grid", list: "List", byMembers: "Most members", byName: "Name (A–Z)" },
   settings: { title: "Settings", account: "Account & profile", security: "Security", privacy: "Privacy", notifications: "Notifications", appearance: "Appearance", language: "Language", blocked: "Blocked users", delete: "Delete account", about: "About VYRA", theme: { light: "Light", dark: "Dark", amoled: "AMOLED" }, saveError: "Could not save this preference to your account.", soon: "Available in upcoming phases", aboutText: "VYRA Social is the premium motorsport network. Preview version 0.1." },
-  common: { close: "Close", back: "Back", now: "now", retry: "Try again" },
+  common: { close: "Close", back: "Back", now: "now", retry: "Try again", loading: "Loading" },
 };
 const es: Dict = {
   accountUi: accountCopy.es,
@@ -58,7 +58,7 @@ const es: Dict = {
   profile: { followers: "seguidores", following: "siguiendo", posts: "Publicaciones", media: "Multimedia", edit: "Editar perfil", follow: "Seguir", favorite: "Categoría favorita" },
   mod: { title: "Categorías", subtitle: "Comunidades por categoría", members: "miembros", join: "Unirse", communities: "Comunidades", view: "Ver", grid: "Cuadrícula", list: "Lista", byMembers: "Más miembros", byName: "Nombre (A–Z)" },
   settings: { title: "Ajustes", account: "Cuenta y perfil", security: "Seguridad", privacy: "Privacidad", notifications: "Notificaciones", appearance: "Apariencia", language: "Idioma", blocked: "Usuarios bloqueados", delete: "Eliminar cuenta", about: "Sobre VYRA", theme: { light: "Claro", dark: "Oscuro", amoled: "AMOLED" }, saveError: "No se pudo guardar la preferencia en tu cuenta.", soon: "Disponible en próximas fases", aboutText: "VYRA Social es la red premium del automovilismo. Versión preliminar 0.1." },
-  common: { close: "Cerrar", back: "Volver", now: "ahora", retry: "Intentar de nuevo" },
+  common: { close: "Cerrar", back: "Volver", now: "ahora", retry: "Intentar de nuevo", loading: "Cargando" },
 };
 
 if (!i18n.isInitialized) {

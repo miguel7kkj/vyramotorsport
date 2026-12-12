@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## VYRA Social architecture
+- Appearance validation and compact elapsed-date formatting live in pure helpers so preference and date rules can be tested independently.
+- Route pending states share PageSkeleton; authenticated content uses a reduced-motion-aware spring entrance without retaining stale route trees.
 - Liquid Glass primitives live in src/components/glass (glass/glass-strong utilities in styles.css); reuse them instead of ad-hoc blur styles.
 - Theme class (light/dark/amoled) is applied by a pre-paint script in __root to avoid flashes; language is stored in a `vyra-lang` cookie and awaited in root beforeLoad so SSR and hydration render the same language.
 - Phase 1 demo data lives only in src/data/demo.ts and src/lib/demo-store.tsx; replace with backend queries in later phases, don't spread mock data elsewhere.

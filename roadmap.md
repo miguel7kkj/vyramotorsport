@@ -1,5 +1,13 @@
 # VYRA — conclusão
 
+## Ajustes de tema e recuperação de conta
+- [x] Diferenciar as prévias Claro, Escuro e AMOLED, mantendo o tema da conta.
+- [x] Fixar Liquid Glass no médio e remover os controles de configuração.
+- [x] Suavizar transições e adicionar carregamento compartilhado com skeleton.
+- [x] Formatar sete dias como 1 sem / 1 w.
+- [x] Validar temas e navegação com uma conta real de teste: três temas persistem após recarregar, celular e desktop sem erros; 17 testes passaram.
+- [ ] E-mails de recuperação com remetente VYRA: aguarda configuração e verificação do domínio de envio.
+
 ## Solicitação atual — correções e conclusão
 - [ ] F1 vermelha e F1 Brookhaven representada por F1B vermelho em todas as telas.
 - [ ] Tradução real de publicações e melhorias no player de vídeo.

@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Profile, SocialPost } from "@/lib/types";
+import { relativeDate } from "@/lib/relative-date";
 
 /** Real social data layer (Phase 3): feed, posts, media, likes, saves, reposts, comments, follows. */
 export const PAGE_SIZE = 10;
@@ -204,12 +205,7 @@ export function useFollow() {
 
 export const compact = (n: number) => Intl.NumberFormat(undefined, { notation: "compact" }).format(n);
 export function timeAgo(iso: string, lang: string) {
-  const s = Math.max(1, (Date.now() - new Date(iso).getTime()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
-  if (s < 60) return rtf.format(-Math.round(s), "second");
-  if (s < 3600) return rtf.format(-Math.round(s / 60), "minute");
-  if (s < 86400) return rtf.format(-Math.round(s / 3600), "hour");
-  return rtf.format(-Math.round(s / 86400), "day");
+  return relativeDate(iso, lang);
 }
 
 export type ModalityItem = { slug: string; name: string; short: string; topic: string; members: number; hue: number; logoPath: string | null };

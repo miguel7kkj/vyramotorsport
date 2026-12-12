@@ -7,14 +7,13 @@ import { useTheme, type Theme } from "@/lib/theme";
 import i18n, { type Lang } from "@/lib/i18n";
 import type { Profile } from "@/lib/types";
 import { completeSignOut } from "@/lib/sign-out";
+import { validTheme } from "@/lib/appearance";
 
-export type Preferences = { language: Lang; theme: Theme; glassEnabled: boolean; glassStrength: number };
+export type Preferences = { language: Lang; theme: Theme };
 export function preferencesPayload(preferences: Partial<Preferences>) {
   const payload: { language?: Lang; theme?: Theme; glass_enabled?: boolean; glass_strength?: number; updated_at: string } = { updated_at: new Date().toISOString() };
   if (preferences.language) payload.language = preferences.language;
   if (preferences.theme) payload.theme = preferences.theme;
-  if (preferences.glassEnabled !== undefined) payload.glass_enabled = preferences.glassEnabled;
-  if (preferences.glassStrength !== undefined) payload.glass_strength = preferences.glassStrength;
   return payload;
 }
 type AuthState = {
@@ -33,19 +32,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { setTheme, setGlassEnabled, setGlassStrength } = useTheme();
+  const { setTheme } = useTheme();
 
   const loadProfile = useCallback(async (current: User | null) => {
     if (!current) { setProfile(null); return; }
     const [{ data: row }, { data: settings }] = await Promise.all([
       supabase.from("profiles").select("id,username,display_name,bio,avatar_url,cover_url,favorite_modality,followers_count,following_count,is_private").eq("id", current.id).maybeSingle(),
-      supabase.from("settings").select("language,theme,glass_enabled,glass_strength").eq("user_id", current.id).maybeSingle(),
+      supabase.from("settings").select("language,theme").eq("user_id", current.id).maybeSingle(),
     ]);
     if (row) setProfile({ id: row.id, username: row.username, name: row.display_name, bio: row.bio, avatarUrl: row.avatar_url, coverUrl: row.cover_url, modality: row.favorite_modality, followers: row.followers_count, following: row.following_count, isPrivate: row.is_private, hue: 27 });
     if (settings) {
-      setTheme(settings.theme as Theme);
-      setGlassEnabled(settings.glass_enabled);
-      setGlassStrength(settings.glass_strength);
+      setTheme(validTheme(settings.theme));
       if (i18n.language !== settings.language) {
         await i18n.changeLanguage(settings.language);
         localStorage.setItem("vyra-lang", settings.language);
@@ -53,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         document.documentElement.lang = settings.language;
       }
     }
-  }, [setGlassEnabled, setGlassStrength, setTheme]);
+  }, [setTheme]);
 
   useEffect(() => {
     let active = true;

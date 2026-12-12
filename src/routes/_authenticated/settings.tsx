@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "motion/react";
-import { ArrowLeft, User, Shield, Lock, Bell, Palette, Languages, UserX, Trash2, Info, ChevronRight, Check, LogOut, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { ArrowLeft, User, Shield, Lock, Bell, Palette, Languages, UserX, Trash2, Info, ChevronRight, Check, LogOut, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/vyra/AppShell";
 import { GlassModal } from "@/components/glass/GlassModal";
@@ -12,8 +11,6 @@ import { useAuth } from "@/lib/auth";
 import { setLang, LANGS, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { GlassButton } from "@/components/glass/GlassButton";
-import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
 import { AccountControls, type AccountPanel } from "@/components/vyra/AccountControls";
 import { useStaff } from "@/lib/account";
 
@@ -30,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
 });
 
 const langNames: Record<Lang, string> = { "pt-BR": "Português (Brasil)", en: "English", es: "Español" };
-const swatch: Record<Theme, string> = { light: "light bg-background", dark: "dark bg-background", amoled: "amoled bg-background" };
+const swatch: Record<Theme, string> = { light: "theme-preview-light", dark: "theme-preview-dark", amoled: "theme-preview-amoled" };
 
 function Row({ icon: Icon, label, value, onClick, destructive }: { icon: LucideIcon; label: string; value?: string; onClick: () => void; destructive?: boolean }) {
   return (
@@ -45,7 +42,7 @@ function Row({ icon: Icon, label, value, onClick, destructive }: { icon: LucideI
 
 function SettingsPage() {
   const { t, i18n } = useTranslation();
-  const { theme, setTheme, glassEnabled, setGlassEnabled, glassStrength, setGlassStrength } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { savePreferences } = useAuth();
   const [about, setAbout] = useState(false);
   const [panel, setPanel] = useState<AccountPanel | null>(null);
@@ -61,17 +58,13 @@ function SettingsPage() {
           <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-muted-foreground"><Palette className="size-4" />{t("settings.appearance")}</h2>
           <div className="grid grid-cols-3 gap-2">
             {(["light", "dark", "amoled"] as Theme[]).map((k) => (
-              <motion.button key={k} whileTap={{ scale: 0.96 }} onClick={() => changeTheme(k)} aria-pressed={theme === k}
-                className={cn("rounded-2xl border-2 bg-card p-2 transition-colors", theme === k ? "border-primary" : "border-border")}>
-                <div className={cn("relative h-16 rounded-xl border border-border", swatch[k])}><div className="absolute inset-x-2 bottom-2 h-3 rounded-full bg-primary" /></div>
+              <GlassButton key={k} variant="outline" onClick={() => changeTheme(k)} aria-label={t(`settings.theme.${k}`)} aria-pressed={theme === k}
+                className={cn("h-auto min-w-0 flex-col gap-0 rounded-2xl border-2 bg-card p-2 transition-colors", theme === k ? "border-primary" : "border-border")}>
+                <div className={cn("relative h-16 w-full rounded-xl border border-border", swatch[k])}><div className="absolute inset-x-2 bottom-2 h-3 rounded-full bg-primary" /></div>
                 <div className="mt-2 flex items-center justify-center gap-1 text-sm">{theme === k && <Check className="size-3.5 text-primary" />}{t(`settings.theme.${k}`)}</div>
-              </motion.button>
+              </GlassButton>
             ))}
           </div>
-        </section>
-        <section className="space-y-5 border-b border-border py-4" data-no-swipe>
-          <label className="flex items-center justify-between"><span className="flex items-center gap-2"><SlidersHorizontal className="size-4" />{t("accountUi.glass")}</span><Switch aria-label={t("accountUi.glass")} checked={glassEnabled} onCheckedChange={(enabled) => { setGlassEnabled(enabled); void savePreferences({ glassEnabled: enabled }).catch(saveFailed); }} /></label>
-          <div className="space-y-3"><div className="flex justify-between text-sm"><span>{t("accountUi.strength")}</span><span className="tabular-nums text-muted-foreground">{glassStrength}%</span></div><Slider aria-label={t("accountUi.strength")} min={0} max={100} step={1} value={[glassStrength]} disabled={!glassEnabled} onValueChange={(values) => { const value = values[0]; if (value !== undefined) setGlassStrength(value); }} onValueCommit={(values) => { const value = values[0]; if (value !== undefined) void savePreferences({ glassStrength: value }).catch(saveFailed); }} /></div>
         </section>
         <section>
           <h2 className="mb-2 flex items-center gap-2 px-1 text-sm font-medium text-muted-foreground"><Languages className="size-4" />{t("settings.language")}</h2>
