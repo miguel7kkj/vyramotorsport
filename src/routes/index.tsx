@@ -12,6 +12,7 @@ import f1 from "@/assets/post-f1-night.jpg";
 import endurance from "@/assets/post-endurance.jpg";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "VYRA Social — O automobilismo nos une" },
     { name: "description", content: "A rede social premium para fãs, pilotos, equipes e criadores do automobilismo." },

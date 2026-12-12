@@ -6,7 +6,7 @@ import { relativeDate } from "@/lib/relative-date";
 /** Real social data layer (Phase 3): feed, posts, media, likes, saves, reposts, comments, follows. */
 export const PAGE_SIZE = 10;
 export const MEDIA_BUCKET = "post-media";
-const BADGE_SELECT = "badges:profile_badges(badge)";
+const BADGE_SELECT = "badges:profile_badges!user_id(badge)";
 const POST_SELECT = `id, body, modality_slug, created_at, likes_count, comments_count, reposts_count, views_count, author:profiles!posts_author_id_fkey(id, username, display_name, bio, avatar_url, cover_url, favorite_modality, followers_count, following_count, is_private, is_verified, ${BADGE_SELECT}), post_media(id, path, kind, position)`;
 
 type ProfileRow = { id: string; username: string; display_name: string; bio: string; avatar_url: string | null; cover_url: string | null; favorite_modality: string | null; followers_count: number; following_count: number; is_private: boolean; is_verified: boolean; badges?: { badge: string }[] | null };
