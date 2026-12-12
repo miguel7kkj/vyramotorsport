@@ -192,9 +192,6 @@
 .theme-preview-light { background: var(--preview-light); }
 .theme-preview-dark { background: var(--preview-dark); }
 .theme-preview-amoled { background: var(--preview-amoled); }
-/* Google-required sign-in themes; the rest of the app keeps semantic VYRA tokens. */
-.google-sign-in { background: #131314; border: 1px solid #8E918F; color: #E3E3E3; }
-.google-sign-in-light { background: #FFFFFF; border-color: #747775; color: #1F1F1F; }
 @utility skeleton {
   position: relative; overflow: hidden; background: var(--muted); border-radius: 0.75rem;
   &::after {
