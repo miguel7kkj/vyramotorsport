@@ -22,6 +22,7 @@ import { Route as AuthenticatedModerationRouteImport } from './routes/_authentic
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedPaddockRouteImport } from './routes/_authenticated/paddock'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as PreviewIndexRouteImport } from './routes/preview/index'
 import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
 import { Route as AuthenticatedMessagesIdRouteImport } from './routes/_authenticated/messages/$id'
 import { Route as AuthenticatedModalitiesIndexRouteImport } from './routes/_authenticated/modalities/index'
@@ -96,6 +97,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const PreviewIndexRoute = PreviewIndexRouteImport.update({
+  id: '/preview/',
+  path: '/preview/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedMessagesIndexRoute =
   AuthenticatedMessagesIndexRouteImport.update({
     id: '/messages/',
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/paddock': typeof AuthenticatedPaddockRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/preview/': typeof PreviewIndexRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
   '/post/$id': typeof AuthenticatedPostIdRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/paddock': typeof AuthenticatedPaddockRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/preview': typeof PreviewIndexRoute
   '/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
   '/post/$id': typeof AuthenticatedPostIdRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/paddock': typeof AuthenticatedPaddockRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/preview/': typeof PreviewIndexRoute
   '/_authenticated/messages/$id': typeof AuthenticatedMessagesIdRoute
   '/_authenticated/modalities/$slug': typeof AuthenticatedModalitiesSlugRoute
   '/_authenticated/post/$id': typeof AuthenticatedPostIdRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paddock'
     | '/settings'
+    | '/preview/'
     | '/messages/$id'
     | '/modalities/$slug'
     | '/post/$id'
@@ -245,6 +255,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paddock'
     | '/settings'
+    | '/preview'
     | '/messages/$id'
     | '/modalities/$slug'
     | '/post/$id'
@@ -268,6 +279,7 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/paddock'
     | '/_authenticated/settings'
+    | '/preview/'
     | '/_authenticated/messages/$id'
     | '/_authenticated/modalities/$slug'
     | '/_authenticated/post/$id'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  PreviewIndexRoute: typeof PreviewIndexRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
@@ -382,6 +395,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/preview/': {
+      id: '/preview/'
+      path: '/preview'
+      fullPath: '/preview/'
+      preLoaderRoute: typeof PreviewIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/messages/': {
       id: '/_authenticated/messages/'
@@ -483,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  PreviewIndexRoute: PreviewIndexRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
